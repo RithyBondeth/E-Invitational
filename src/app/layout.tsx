@@ -14,10 +14,15 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// Shared links need the public address, or their preview image will not load.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
+  metadataBase: new URL(siteUrl),
   title: "សិរីមង្គលពិធីភ្ជាប់ពាក្យ · LON Sokponleu & SIN Morokot",
   description:
     "សូមគោរពអញ្ជើញចូលរួមសិរីមង្គលពិធីភ្ជាប់ពាក្យ លន់ សុខពន្លឺ និង ស៊ិន មរកត · Sunday, 10 January 2027 in Siem Reap, Cambodia.",

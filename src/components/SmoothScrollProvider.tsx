@@ -15,7 +15,8 @@ export function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
   event.preventDefault();
   if (location.hash !== hash) history.pushState(null, "", hash);
   lenis.scrollTo(target, {
-    duration: 1.25,
+    // Long journeys play the scenes on the way, so give them time.
+    duration: Math.min(5, Math.max(1.25, Math.abs(target.getBoundingClientRect().top) / 520)),
     easing: (t) => (1 - Math.cos(Math.PI * t)) / 2,
     onComplete: () => target.focus({ preventScroll: true }),
   });

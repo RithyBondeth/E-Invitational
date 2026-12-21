@@ -4,9 +4,18 @@ import { useRef, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 
 const entrances = {
-  rise: ["translateY(42px)", "translateY(0px)"],
-  left: ["translate(-48px, 18px)", "translate(0px, 0px)"],
-  right: ["translate(48px, 18px)", "translate(0px, 0px)"],
+  rise: [
+    "perspective(1000px) translateY(88px) rotateX(-34deg) scale(.88)",
+    "perspective(1000px) translateY(0px) rotateX(0deg) scale(1)",
+  ],
+  left: [
+    "perspective(1000px) translateX(-26%) rotateY(52deg)",
+    "perspective(1000px) translateX(0%) rotateY(0deg)",
+  ],
+  right: [
+    "perspective(1000px) translateX(26%) rotateY(-52deg)",
+    "perspective(1000px) translateX(0%) rotateY(0deg)",
+  ],
   paper: [
     "perspective(1200px) translateY(48px) rotateX(-12deg) scale(.94)",
     "perspective(1200px) translateY(0px) rotateX(0deg) scale(1)",

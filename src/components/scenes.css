@@ -1,0 +1,420 @@
+/* Scroll scenes. A track is taller than the screen and its stage holds still
+   while the reader travels through it. Without `data-pinned=true` (reduced
+   motion, or a very short screen) every scene is an ordinary, finished page. */
+.stage { position: relative; }
+[data-pinned=true] > .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: clip;
+}
+
+/* Words */
+.words .word {
+  --t: clamp(0, var(--words, 1) * (var(--count) + 5) - var(--i), 5);
+  display: inline-block;
+  opacity: calc(.08 + .184 * var(--t));
+  transform: perspective(500px) translateY(calc((5 - var(--t)) * .16em)) rotateX(calc((5 - var(--t)) * -15deg));
+  transform-origin: 50% 100%;
+}
+
+/* ---------- The gates ---------- */
+.act-one { position: relative; }
+.gate-track { position: relative; z-index: 3; }
+.gate-track[data-pinned=true] {
+  height: calc(100lvh + 230svh);
+  margin-top: -100lvh;
+  pointer-events: none;
+}
+.gate-end { position: absolute; bottom: 0; height: 100lvh; width: 1px; outline: none; pointer-events: none; }
+[data-pinned=true] > .stage:has(.door) { perspective: 1500px; }
+.gate-room {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  background: linear-gradient(#fffbf2bf, #fffaf1a8), #fcf8ef url('/images/texture-cotton-paper.png') center / 340px;
+}
+[data-pinned=true] .gate-room { position: absolute; inset: 0; pointer-events: auto; }
+.gate-rays { position: absolute; inset: 0; overflow: clip; mask: linear-gradient(#000 55%, transparent 94%); }
+.gate-rays::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 220vmax;
+  aspect-ratio: 1;
+  margin: -110vmax;
+  background: repeating-conic-gradient(#e9c25f2b 0 5deg, transparent 5deg 12deg);
+  mask: radial-gradient(closest-side, #000, transparent 68%);
+  animation: rays 90s linear infinite;
+}
+@keyframes rays { to { transform: rotate(360deg); } }
+.gate-arch {
+  --w: min(96vw, 64svh, 660px);
+  position: absolute;
+  top: calc(50svh - min(44svh, var(--w) * .86));
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: 756/483;
+  background: url('/images/khmer-arch-gold.png') center / contain no-repeat;
+  transform-origin: 50% 70%;
+}
+[data-pinned=false] .gate-arch:not(:nth-last-child(3)) { display: none; }
+.gate-lotus {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(36vw, 22svh, 250px);
+}
+.gate-lotus::before, .gate-lotus::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 378/457;
+  background: url('/images/khmer-lotus-bottom-gold.png') 0 100% / 200% auto no-repeat;
+}
+.gate-lotus::after { left: auto; right: 0; background-position-x: 100%; }
+.gate-welcome {
+  position: relative;
+  width: min(100%, 640px);
+  padding: 17svh 26px 6svh;
+  text-align: center;
+}
+.door {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50.1%;
+  transform-origin: 0 50%;
+  visibility: hidden;
+  background:
+    linear-gradient(90deg, #0b1428aa, transparent 24% 76%, #0b142888),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23d9b364' stroke-opacity='.32'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z'/%3E%3Cpath d='M32 14Q39 24 32 34Q25 24 32 14ZM32 50Q39 40 32 30Q25 40 32 50ZM14 32Q24 25 34 32Q24 39 14 32ZM50 32Q40 25 30 32Q40 39 50 32Z' fill='%23d9b364' fill-opacity='.1'/%3E%3Ccircle cx='32' cy='32' r='2.4' fill='%23d9b364' fill-opacity='.5'/%3E%3Ccircle cx='0' cy='32' r='2'/%3E%3Ccircle cx='64' cy='32' r='2'/%3E%3Ccircle cx='32' cy='0' r='2'/%3E%3Ccircle cx='32' cy='64' r='2'/%3E%3C/svg%3E") center / 64px,
+    linear-gradient(#17233f99, #17233f99), #1b2947 url('/images/texture-navy-silk.png') center / 340px;
+}
+.door-right { left: auto; right: 0; transform-origin: 100% 50%; }
+/* Gilded frame and carving. The right leaf mirrors the left. */
+.door > span {
+  position: absolute;
+  inset: 14px 9px;
+  border: 2px solid #c99c49;
+  outline: 1px solid #e8cb86aa;
+  outline-offset: -9px;
+  box-shadow: inset 0 0 0 5px #0f1a33, inset 0 0 0 6px #e8cb8688, 0 0 0 4px #0f1a3399;
+}
+.door > span::before, .door > span::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  width: min(calc(100% - 14px), 420px);
+}
+.door > span::before {
+  top: 9px;
+  aspect-ratio: 378/483;
+  background: url('/images/khmer-arch-gold.png') 0 0 / 200% auto no-repeat;
+}
+.door > span::after {
+  bottom: 9px;
+  aspect-ratio: 378/457;
+  background: url('/images/khmer-lotus-bottom-gold.png') 0 100% / 200% auto no-repeat;
+}
+/* Leave out the half crest that would be cut at the middle of the artwork. */
+.door > span::before { mask: linear-gradient(90deg, #000 82%, transparent 90%); }
+.door-right > span::before { mask: linear-gradient(-90deg, #000 82%, transparent 90%); }
+.door-right > span::before, .door-right > span::after { left: auto; right: 9px; background-position-x: 100%; }
+.door::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #060c1a;
+  opacity: var(--shade, 0);
+}
+.door::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 7px;
+  background: linear-gradient(90deg, #8a5f1d, #f8e3a4 45%, #b98434);
+}
+.door-right::before { right: auto; left: 0; }
+.gate-seal {
+  position: absolute;
+  left: calc(50% - min(21vw, 95px));
+  top: calc(50svh - min(21vw, 95px));
+  width: min(42vw, 190px);
+  height: auto;
+  opacity: 0;
+  filter: drop-shadow(0 10px 12px #050a1799);
+}
+.gate-light {
+  position: absolute;
+  inset: 0 calc(50% - 130px);
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #ffe9ae99 34%, #fffdf0 50%, #ffe9ae99 66%, transparent);
+}
+[data-pinned=false] :is(.door, .gate-light, .gate-seal) { display: none; }
+
+/* ---------- Families ---------- */
+.thread { position: absolute; inset: 0; width: 100%; height: 100%; }
+.thread path, .knot path { fill: none; stroke: #c79a3f; stroke-width: 2; stroke-linecap: round; }
+.knot path { stroke-dasharray: 1 1; }
+.thread path { opacity: .6; }
+.knot { width: 132px; margin: auto; overflow: visible; }
+.knot path + path { stroke: #b8573f; fill: #e9a08c44; }
+.screen { perspective: 1100px; }
+.screen-panel {
+  position: relative;
+  padding: 44px 22px 40px;
+  border: 1px solid #c79a3f;
+  outline: 1px solid #c79a3f77;
+  outline-offset: -9px;
+  box-shadow: 0 26px 50px -24px #21273973;
+}
+.screen-panel::before, .screen-panel::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.screen-panel::before { background: #212739; opacity: var(--shade, 0); }
+.screen-panel::after {
+  background: linear-gradient(112deg, transparent 40%, #fff3c9b3 50%, transparent 60%) var(--foil, 130%) 0 / 260% 100% no-repeat;
+}
+
+/* ---------- The month ---------- */
+.month { position: relative; z-index: 1; width: min(100% - 48px, 390px); margin: 56px auto 0; text-align: center; }
+.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid #e2c27852;
+  border-radius: 9px;
+  background: linear-gradient(150deg, #33456b, #1a2744);
+  color: #fff6e4;
+  font: 500 1rem/1 var(--font-sans);
+  box-shadow: 0 5px 12px #060c1a59;
+}
+.day-event {
+  background: linear-gradient(145deg, #fff3cb, #e5bd6b);
+  color: #1a2440;
+  font-weight: 700;
+}
+.day-ring { position: absolute; inset: -17%; width: 134%; overflow: visible; }
+.day-ring path { fill: none; stroke: #ffe7ab; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 1 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .month { transition: opacity .9s ease, transform .9s ease; }
+  .month[data-shown=false] { opacity: 0; transform: translateY(20px); }
+  .day-ring path { transition: stroke-dashoffset 1.1s ease .8s; }
+  [data-shown=false] .day-ring path { stroke-dashoffset: 1; }
+}
+
+/* ---------- The morning ---------- */
+.morning-track[data-pinned=true] { height: calc(100lvh + 320svh); }
+.morning { isolation: isolate; }
+.sky { position: absolute; inset: 0; }
+.sky-dawn { background: linear-gradient(#2c3760, #6f679f 34%, #c9a5c0 58%, #ffd6a8 78%, #ffe9bf); }
+.sky-morning { background: linear-gradient(#8db9dd, #c2b6d6 36%, #fbe3c6 66%, #fff3cf); }
+.sky-noon { background: linear-gradient(#6fb4de, #bde0f4 44%, #eaf6ef 74%, #fbfbe0); }
+.sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #fffdf0, #ffe59a 55%, #ffc862);
+  box-shadow: 0 0 40px 16px #fff0b4b3, 0 0 120px 60px #ffd98a66;
+}
+.sun::before {
+  content: "";
+  position: absolute;
+  inset: -150%;
+  background: repeating-conic-gradient(#fff3c44d 0 6deg, transparent 6deg 18deg);
+  mask: radial-gradient(closest-side, #000 20%, transparent);
+  animation: rays 60s linear infinite;
+}
+.sky-cloud { position: absolute; top: 9%; left: 8%; width: 230px; }
+.sky-cloud + .sky-cloud { top: 36%; left: 64%; width: 170px; }
+.sky-cloud + .sky-cloud + .sky-cloud { top: 3%; left: 82%; width: 200px; }
+.land-far { position: absolute; z-index: 1; left: 0; bottom: 21svh; bottom: calc(100lvh - 79svh); display: flex; height: 21svh; }
+.horizon { height: 100%; aspect-ratio: 8; flex: none; }
+.horizon-hills { fill: color-mix(in oklab, #a9c79a calc(var(--day, 0) * 100%), #7f6a94); opacity: .7; }
+.horizon-lit { fill: #fff0c8; opacity: calc(.16 + .2 * var(--day, 0)); }
+.horizon-temple { fill: color-mix(in oklab, #8a7a58 calc(var(--day, 0) * 100%), #54466f); }
+.land-ground {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  height: calc(100lvh - 78svh);
+  background:
+    linear-gradient(#fff3c455, transparent 9px),
+    radial-gradient(ellipse 60% 30% at 50% 26%, #f3dfae, transparent),
+    linear-gradient(color-mix(in oklab, #b9cc86 calc(var(--day, 1) * 100%), #6f6a86), color-mix(in oklab, #7d9a56 calc(var(--day, 1) * 100%), #413f63));
+}
+.land-near {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: calc(100lvh - 91svh);
+  display: flex;
+  width: 300vw;
+}
+.leg { width: 100vw; display: flex; justify-content: center; }
+.event-art { display: block; width: min(152vw, 80svh, 940px); flex: none; overflow: visible; transform-origin: 50% 100%; }
+.event-cards {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+  height: 56svh;
+  padding: 62px 20px 0;
+  display: grid;
+  place-items: center;
+  perspective: 1200px;
+}
+.event-turn { grid-area: 1 / 1; width: min(100%, 520px); }
+.event-card {
+  position: relative;
+  padding: 24px 26px;
+  text-align: center;
+  border: 1px solid #c79a3f;
+  outline: 1px solid #c79a3f77;
+  outline-offset: -8px;
+  box-shadow: 0 24px 46px -18px #1a2140a6;
+}
+.event-time { display: flex; align-items: center; justify-content: center; gap: 18px; text-align: left; }
+.clock { width: 74px; flex: none; }
+.auspicious { margin-left: 9px; padding: 2px 9px; border-radius: 99px; background: #f0d28b; color: #4b3208; font-size: 12px; white-space: nowrap; }
+.land-front {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: calc(100lvh - 101svh);
+  display: flex;
+  height: 14svh;
+  min-height: 90px;
+  pointer-events: none;
+}
+.land-front svg { height: 100%; aspect-ratio: 900/130; flex: none; overflow: visible; }
+.reed { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.4s ease-in-out infinite alternate; }
+.leg-dots { position: absolute; z-index: 5; bottom: calc(100lvh - 97svh); left: 50%; translate: -50% 0; display: flex; gap: 8px; }
+.leg-dots span { width: 38px; height: 4px; border-radius: 9px; background: #1a244055; overflow: hidden; }
+.leg-dots i { display: block; height: 100%; background: #fff3c4; transform-origin: 0 50%; }
+.event-list { max-width: 620px; margin: auto; padding: 0 20px 70px; display: grid; gap: 56px; }
+.event-list .event-art { width: 100%; margin-top: 18px; }
+.walker { animation: step .9s ease-in-out infinite alternate; }
+@keyframes step { from { transform: rotate(-1.3deg); } to { transform: translateY(-3px) rotate(1.3deg); } }
+.lantern { animation: swing 3s ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.steam path { opacity: 0; animation: steam 3.6s ease-in-out infinite; }
+.steam path:nth-child(2) { animation-delay: -1.2s; }
+.steam path:nth-child(3) { animation-delay: -2.4s; }
+@keyframes steam { from { transform: translateY(6px); opacity: 0; } 45% { opacity: .6; } to { transform: translateY(-9px); opacity: 0; } }
+
+/* ---------- The map ---------- */
+.venue-track[data-pinned=true] { height: calc(100lvh + 340svh); }
+.venue-layout {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+  padding: 64px 16px;
+}
+[data-pinned=true] .venue-layout {
+  height: 100svh;
+  padding: 58px 16px 18px;
+  grid-template: auto minmax(0, 1fr) auto / 100%;
+}
+.map-stand { display: grid; grid-template-rows: 100%; place-items: center; width: 100%; height: 100%; min-height: 0; perspective: 1300px; }
+.map-card {
+  position: relative;
+  width: min(100%, 520px);
+  height: 100%;
+  padding: 9px;
+  background: #fff9ea;
+  border: 1px solid #b98e46;
+  box-shadow: 0 30px 60px -26px #21273999, 0 3px 8px #2127392b;
+}
+[data-pinned=false] .map-card { height: auto; aspect-ratio: 600/920; }
+.map-art { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); border: 2px solid #c79a3f; background: #f4e7c8; }
+.map-art .map-shade { pointer-events: none; }
+.map-credit {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 2px 7px;
+  background: #fff9eae0;
+  color: #4a3a22;
+  font: 10px/1.4 var(--font-sans);
+}
+.map-compass { position: absolute; top: 16px; left: 16px; width: clamp(46px, 14%, 66px); }
+.needle { animation: needle 7s ease-in-out infinite; }
+@keyframes needle { 0%, 100% { transform: rotate(-3deg); } 20% { transform: rotate(5deg); } 40% { transform: rotate(-2deg); } 70% { transform: rotate(3deg); } }
+.venue-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; }
+.pop-up { transform-origin: 0 0; }
+.map-label text {
+  font: 600 25px var(--font-sans);
+  fill: #3d2c12;
+  stroke: #fff6df;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.map-label-strong text { font-size: 28px; fill: #8f2f27; }
+.ripple { animation: ripple 5s linear infinite; }
+@keyframes ripple { to { stroke-dashoffset: -144; } }
+.palm { animation: sway 4.6s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-2.4deg); } to { transform: rotate(3deg); } }
+.balloon { animation: bob 5s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(2px) rotate(-1.6deg); } to { transform: translateY(-11px) rotate(1.6deg); } }
+.wheel { animation: wheel 1s linear infinite; }
+@keyframes wheel { to { transform: rotate(360deg); } }
+.remork-body { animation: rumble .34s ease-in-out infinite alternate; }
+@keyframes rumble { to { transform: translateY(-1px); } }
+.venue-ring { animation: ring 2.7s ease-out infinite both; transform-origin: 0 0; }
+@keyframes ring { from { transform: scale(.3); opacity: .95; } to { transform: scale(1.7); opacity: 0; } }
+.pin-heart { animation: beat 1.5s ease-in-out infinite; }
+@keyframes beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.12); } 34% { transform: scale(.98); } 46% { transform: scale(1.07); } }
+.map-cloud { animation: drift 46s linear infinite; }
+@keyframes drift { from { transform: translateX(-300px); } to { transform: translateX(900px); } }
+.map-birds { animation: birds 30s linear infinite; }
+@keyframes birds { from { transform: translate(-160px, 480px); } to { transform: translate(800px, 170px); } }
+.bird { transform-box: fill-box; transform-origin: 50% 60%; animation: flap .55s ease-in-out infinite alternate; }
+@keyframes flap { to { transform: scaleY(-.5); } }
+
+@media (min-width: 900px) and (min-height: 540px) {
+  .venue-layout, [data-pinned=true] .venue-layout {
+    max-width: 1120px;
+    margin: auto;
+    grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 60px;
+    padding: 5svh 32px;
+  }
+  .venue-words { grid-area: 2 / 1; }
+  .venue-button { grid-area: 3 / 1; margin-top: 12px; }
+  .map-stand { grid-area: 1 / 2 / -1 / 2; }
+  .map-card { width: min(100%, 90svh * .66); }
+}
+@media (max-width: 640px) {
+  .venue-region { display: none; }
+  .event-card { padding: 20px; }
+}
+@media (max-height: 700px) and (max-width: 640px) {
+  .event-cards { height: 60svh; padding-top: 58px; }
+  .event-card { padding: 14px 16px; }
+  .clock { width: 58px; }
+  .gate-welcome { padding-top: 21svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .event-list * { animation: none !important; }
+  .map-cloud, .map-birds { display: none; }
+}
+
+/* Phones on their side: the arch sits above the words, not around them. */
+@media (max-height: 539px) {
+  .gate-arch { --w: 230px; top: 22px; }
+  .gate-welcome { padding-top: 172px; }
+}
+/* Room for the long strokes that foil would otherwise cut off. */
+.night-footer .word { padding: .12em .22em; margin: -.12em -.22em; }

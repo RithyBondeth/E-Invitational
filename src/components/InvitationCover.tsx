@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { MailOpen } from "lucide-react";
 import { INVITATION_DATA, type Language } from "@/lib/invitation-data";
 import { HeroSection } from "./HeroSection";
+import { Petals, type PetalsHandle } from "./Petals";
 import "./invitation.css";
 
 interface InvitationCoverProps {
@@ -44,22 +44,28 @@ export function InvitationCover({
   const [opening, setOpening] = useState(false);
   const envelope = useRef<HTMLButtonElement>(null);
   const letter = useRef<HTMLDivElement>(null);
-  const scene = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  // On short screens let the reader reach the foot of the invitation first.
-  const { scrollYProgress } = useScroll({
-    target: scene,
-    offset: ["end end", "end start"],
-  });
-  const transform = useTransform(scrollYProgress, [0, 1], [
-    "perspective(1400px) translateY(0svh) rotateX(0deg) scale(1)",
-    "perspective(1400px) translateY(52svh) rotateX(-11deg) scale(.72)",
-  ]);
-  const opacity = useTransform(scrollYProgress, [0, 0.18, 0.94], [1, 1, 0.18]);
-  const backdrop = useTransform(scrollYProgress, [0, 1], ["0%", "68%"]);
+  const petals = useRef<PetalsHandle>(null);
   const isKm = lang === "km";
   const { couple, eventDate, ceremonyTitle } = INVITATION_DATA;
+  const phase = isOpen ? "open" : opening ? "opening" : "sealed";
   const openLabel = isKm ? "បើកធៀបអញ្ជើញ" : "Open Invitation";
+
+  // Gold dust as the wax lifts, then petals as the letter leaves the pocket.
+  useEffect(() => {
+    if (!opening || !envelope.current) return;
+    const box = envelope.current.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const timers = [
+      window.setTimeout(() => petals.current?.burst(x, box.top + box.height * 0.55, 0, 70), 230),
+      window.setTimeout(() => petals.current?.burst(x, box.top + box.height * 0.3, 34, 46), 1620),
+    ];
+    return () => timers.forEach(window.clearTimeout);
+  }, [opening]);
+
+  const scatter = (event: MouseEvent) => {
+    if ((event.target as Element).closest("a")) return;
+    petals.current?.burst(event.clientX, event.clientY, 7, 14);
+  };
 
   const unseal = () => {
     if (opening || isOpen || !envelope.current || !letter.current) return;
@@ -73,6 +79,11 @@ export function InvitationCover({
     // Leave a narrow rim of liner visible and room for the card to lift.
     const pocket = envelope.current.getBoundingClientRect();
     const card = letter.current.getBoundingClientRect();
+    // The envelope hovers while sealed. Measure it at rest, then settle there.
+    const hover = new DOMMatrix(getComputedStyle(envelope.current).transform).m42;
+    const pocketTop = pocket.top - hover;
+    const pocketBottom = pocket.bottom - hover;
+    envelope.current.style.setProperty("--hover-y", hover + "px");
     const inset = pocket.width * 0.028;
     const lift = Math.max(0, Math.min(pocket.height * 0.29, card.top - 58));
     const scale = Math.min(
@@ -82,25 +93,22 @@ export function InvitationCover({
     // Rotate about the centre so both lower corners stay inside the pocket.
     const centreOffset = (card.height * (1 - scale)) / 2;
     const style = letter.current.style;
-    style.setProperty("--tucked-y", (pocket.top - card.top + inset - centreOffset) + "px");
+    style.setProperty("--tucked-y", (pocketTop - card.top + inset - centreOffset) + "px");
     style.setProperty("--tucked-scale", String(scale));
     style.setProperty("--lift-y", (-lift - centreOffset) + "px");
-    style.setProperty("--pocket-edge", (card.bottom - pocket.bottom + inset) + "px");
+    style.setProperty("--pocket-edge", (card.bottom - pocketBottom + inset) + "px");
     setOpening(true);
   };
 
   return (
     <section
-      ref={scene}
       id="hero"
       className="invitation-scene"
-      data-phase={isOpen ? "open" : opening ? "opening" : "sealed"}
+      data-phase={phase}
     >
-      <motion.div
-        className="silk"
-        aria-hidden="true"
-        style={isOpen && !reduced ? { y: backdrop } : undefined}
-      />
+      <div className="silk" aria-hidden="true" />
+      <div className="halo" aria-hidden="true" />
+      <Petals ref={petals} />
 
       {!isOpen && (
         <div className="cover" inert={opening}>
@@ -149,17 +157,17 @@ export function InvitationCover({
         </div>
       )}
 
-      <motion.div
+      <div
         className="letter"
         ref={letter}
-        style={isOpen && !reduced ? { transform, opacity } : undefined}
         inert={!isOpen}
+        onClick={isOpen ? scatter : undefined}
         onAnimationEnd={(event) => {
           if (event.animationName === "letter-rise") onOpen();
         }}
       >
-        <HeroSection lang={lang} guestName={guestName} isOpen={isOpen} />
-      </motion.div>
+        <HeroSection lang={lang} guestName={guestName} phase={phase} />
+      </div>
     </section>
   );
 }

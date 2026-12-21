@@ -4,15 +4,18 @@ import { useEffect, useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import { INVITATION_DATA, type Language } from "@/lib/invitation-data";
 import { scrollToSection } from "./SmoothScrollProvider";
+import { LivingPaper, type LetterPhase } from "./LivingPaper";
+import { Butterflies } from "./Butterflies";
 
 interface HeroSectionProps {
   lang: Language;
   guestName?: string;
-  isOpen: boolean;
+  phase: LetterPhase;
 }
 
-export function HeroSection({ lang, guestName, isOpen }: HeroSectionProps) {
+export function HeroSection({ lang, guestName, phase }: HeroSectionProps) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const isOpen = phase === "open";
   const isKm = lang === "km";
   const { ceremonyTitle, couple, eventDate, venue } = INVITATION_DATA;
 
@@ -22,6 +25,8 @@ export function HeroSection({ lang, guestName, isOpen }: HeroSectionProps) {
 
   return (
     <div className="letter-paper">
+      <LivingPaper phase={phase} />
+      {isOpen && <Butterflies />}
       <img className="letter-crest" alt="" src="/images/khmer-crest-gold.png" width={129} height={155} />
       <h1 ref={heading} tabIndex={-1}>
         <span lang="km">{ceremonyTitle.km}</span>

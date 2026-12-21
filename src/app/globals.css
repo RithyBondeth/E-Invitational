@@ -48,21 +48,8 @@ body {
 
 .cotton-paper-surface {
   position: relative;
-  --arch: clamp(28px, 5vw, 72px);
-  border-radius: 50% 50% 0 0 / var(--arch) var(--arch) 0 0;
-  box-shadow: 0 -24px 56px -14px #070f2080;
   background: linear-gradient(#fffbf2bf, #fffaf1a8), url("/images/texture-cotton-paper.png") center / 340px;
   background-color: #fcf8ef;
-}
-
-.cotton-paper-surface::before {
-  content: "";
-  position: absolute;
-  inset: 12px 0 auto;
-  height: var(--arch);
-  border-radius: inherit;
-  border-top: 1px solid #b5945475;
-  pointer-events: none;
 }
 
 /* Pure crisp 600gsm cotton rag letterpress card stock (for reply cards & matted frames) */

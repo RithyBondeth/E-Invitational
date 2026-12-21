@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MotionConfig } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import { INVITATION_DATA, type Language } from "@/lib/invitation-data";
 import { SmoothScrollProvider } from "./SmoothScrollProvider";
 import { KhmerCrestDivider } from "./KhmerOrnaments";
+import { Petals } from "./Petals";
 import { ScrollReveal } from "./ScrollReveal";
 import { InvitationCover } from "./InvitationCover";
 import { FloatingControls } from "./FloatingControls";
 import { FamiliesSection } from "./FamiliesSection";
+import { GateScene } from "./GateScene";
+import { ArtTextures } from "./MorningArt";
+import { Words } from "./Words";
 import { CountdownAndCalendar } from "./CountdownAndCalendar";
 import { ScheduleSection } from "./ScheduleSection";
 import { VenueSection } from "./VenueSection";
@@ -72,15 +76,19 @@ export function InvitationShell({
           onOpenShare={isOpen ? () => setShareOpen(true) : undefined}
         />
         <main>
-          <InvitationCover
-            isOpen={isOpen}
-            guestName={guestName}
-            lang={lang}
-            onUnseal={() => {
-              if (!musicMuted.current) playMusic();
-            }}
-            onOpen={() => setIsOpen(true)}
-          />
+          <ArtTextures />
+          <div className="act-one">
+            <InvitationCover
+              isOpen={isOpen}
+              guestName={guestName}
+              lang={lang}
+              onUnseal={() => {
+                if (!musicMuted.current) playMusic();
+              }}
+              onOpen={() => setIsOpen(true)}
+            />
+            {isOpen && <GateScene lang={lang} />}
+          </div>
           {isOpen && (
             <div className="cotton-paper-surface">
               <FamiliesSection lang={lang} />
@@ -88,18 +96,37 @@ export function InvitationShell({
               <ScheduleSection lang={lang} />
               <VenueSection lang={lang} />
 
-              <footer className="relative night-footer text-[#FDFED2] px-6 pt-16 pb-20 text-center overflow-hidden border-t border-[#E2C278]/35">
+              <footer className="relative night-footer text-[#FDFED2] px-6 pt-16 pb-[max(200px,30vw)] sm:pb-[260px] text-center overflow-clip border-t border-[#E2C278]/35">
                 <div className="silk" aria-hidden="true" />
+                <Petals />
+                <motion.div
+                  aria-hidden="true"
+                  className="footer-lotus"
+                  initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
+                  whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+                  viewport={{ once: true, amount: "some", margin: "0px 0px -80px" }}
+                  transition={{ duration: 2.4, ease: [0.3, 0.1, 0.2, 1] }}
+                />
 
                 <ScrollReveal className="relative z-10 mx-auto max-w-[580px] flex flex-col items-center">
-                  <img src="/images/monogram-seal.webp" width={84} height={84} alt="" />
-                  <p className="mt-6 khmer-display text-xl sm:text-2xl text-foil-on-navy">
-                    {isKm ? "សូមអរគុណទុកជាមុន" : "With Deepest Gratitude"}
+                  {/* The wrapper is watched, as the seal itself starts off screen. */}
+                  <motion.div initial="away" whileInView="home" viewport={{ once: true, amount: 0.6 }}>
+                    <motion.img
+                      src="/images/monogram-seal.webp"
+                      width={96}
+                      height={96}
+                      alt=""
+                      variants={{ away: { x: "-70vw", rotate: -540 }, home: { x: 0, rotate: 0 } }}
+                      transition={{ duration: 1.9, ease: [0.16, 0.8, 0.3, 1] }}
+                    />
+                  </motion.div>
+                  <p className="mt-6 khmer-display text-xl sm:text-2xl text-[#FDFED2]">
+                    <Words lang={lang} className="text-foil-on-navy" text={isKm ? "សូមអរគុណទុកជាមុន" : "With Deepest Gratitude"} />
                   </p>
                   <p className="mt-2 max-w-[440px] text-xs sm:text-sm text-[#fff6e4] khmer-body leading-relaxed">
-                    {isKm
+                    <Words lang={lang} text={isKm
                       ? "វត្តមានរបស់លោកអ្នក គឺជាកិត្តិយសដ៏ខ្ពង់ខ្ពស់សម្រាប់គ្រួសារទាំងសងខាង។ សូមជួបប្រទះតែពុទ្ធពរទាំងបួនប្រការ គឺអាយុ វណ្ណៈ សុខៈ ពលៈ កុំបីឃ្លៀងឃ្លាតឡើយ។"
-                      : "We deeply cherish your love, presence, and blessings as Sokponleu and Morokot begin this beautiful new chapter together in Siem Reap."}
+                      : "We deeply cherish your love, presence, and blessings as Sokponleu and Morokot begin this beautiful new chapter together in Siem Reap."} />
                   </p>
 
                   <KhmerCrestDivider tone="dark" className="my-7" />
