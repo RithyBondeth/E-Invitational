@@ -22,8 +22,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(17 27 48 / 87%);
-  backdrop-filter: blur(12px);
+  background: rgb(17 27 48 / 92%);
   border: 1px solid rgb(249 220 159 / 34%);
   border-radius: 99px;
   padding: 3px;
@@ -704,5 +703,5 @@
     transition-duration: .2s;
   }
 }
-body:has(dialog[open]) { overflow: hidden; }
+html:has(dialog[open]) { overflow: hidden; }
 .invitation[lang=en] #share-heading { font-size: 1.75rem; }

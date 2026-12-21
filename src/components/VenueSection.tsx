@@ -1,13 +1,26 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { MapPin } from "lucide-react";
 import { INVITATION_DATA, type Language } from "@/lib/invitation-data";
 import { MAP_VIEW, PLACES } from "@/lib/siem-reap-map";
-import { easeBack, easeInOut, easeOut, mix, part, usePinned, useScene } from "@/lib/scroll-scene";
+import { clamp, easeBack, easeInOut, easeOut, mix, part, setAsleep, setAttr, usePinned, useScene } from "@/lib/scroll-scene";
 import { Compass, MapIllustration } from "./MapIllustration";
 import { Petals, type PetalsHandle } from "./Petals";
 import { Words } from "./Words";
+
+interface Place { x: number; y: number }
+
+// Asking a path for a point lays the page out, so ask for them all just once.
+const survey = (path: SVGPathElement): Place[] => {
+  const length = path.getTotalLength();
+  return Array.from({ length: 201 }, (_, i) => path.getPointAtLength(length * i / 200));
+};
+const along = (points: Place[], t: number): Place => {
+  const at = clamp(t) * (points.length - 1);
+  const i = Math.min(points.length - 2, Math.floor(at));
+  return { x: mix(points[i].x, points[i + 1].x, at - i), y: mix(points[i].y, points[i + 1].y, at - i) };
+};
 
 export function VenueSection({ lang }: { lang: Language }) {
   const track = useRef<HTMLElement>(null);
@@ -17,6 +30,17 @@ export function VenueSection({ lang }: { lang: Language }) {
   const pinned = usePinned();
   const isKm = lang === "km";
   const { venue } = INVITATION_DATA;
+
+  // Reading sizes in the middle of a frame would lay the page out again.
+  const shape = useRef(0);
+  const road = useRef<Place[] | null>(null);
+  const spots = useRef<{ el: Element; x: number; y: number; reach: number }[]>([]);
+  useEffect(() => {
+    const card = track.current!.querySelector<HTMLElement>(".map-card")!;
+    const size = new ResizeObserver(() => { shape.current = card.offsetWidth / Math.max(1, card.offsetHeight); });
+    size.observe(card);
+    return () => size.disconnect();
+  }, []);
 
   useScene(track, "pin", pinned, (p, root) => {
     const one = <T extends Element>(name: string) => root.querySelector<T>(name)!;
@@ -48,21 +72,19 @@ export function VenueSection({ lang }: { lang: Language }) {
     // The remork sets off from the Old Market.
     const trip = part(p, 0.32, 0.76);
     const t = mix(trip, easeInOut(trip), 0.35);
-    const route = one<SVGPathElement>("[data-route]");
-    const length = route.getTotalLength();
-    const here = route.getPointAtLength(length * t);
-    const ahead = route.getPointAtLength(Math.min(length, length * t + 5));
-    const behind = route.getPointAtLength(Math.max(0, length * t - 5));
+    const points = (road.current ??= survey(one<SVGPathElement>("[data-route]")));
+    const here = along(points, t);
+    const ahead = along(points, t + 0.008);
+    const behind = along(points, t - 0.008);
     if (Math.abs(ahead.x - behind.x) > 1.6) facing.current = Math.sign(ahead.x - behind.x);
     const parked = part(p, 0.74, 0.8);
     draw("route", t);
     const cab = one<SVGElement>("[data-remork]");
-    cab.setAttribute("transform",
+    setAttr(cab, "transform",
       `translate(${here.x - parked * 34} ${here.y + parked * 9}) scale(${0.86 * facing.current * part(p, 0.24, 0.3)} ${0.86 * part(p, 0.24, 0.3)})`);
 
     // Camera: the whole city, then the road, then home beneath Angkor Wat.
-    const box = card.getBoundingClientRect();
-    const ratio = Math.max(0.4, card.offsetWidth / Math.max(1, card.offsetHeight));
+    const ratio = Math.max(0.4, (shape.current ||= card.offsetWidth / Math.max(1, card.offsetHeight)));
     const whole = Math.max(620, 930 * ratio);
     const near = easeInOut(part(p, 0.25, 0.36));
     const home = easeInOut(part(p, 0.74, 0.92));
@@ -75,11 +97,21 @@ export function VenueSection({ lang }: { lang: Language }) {
     // The view box is fitted with "slice", so undo that before applying ours.
     const shown = Math.min(MAP_VIEW.width, MAP_VIEW.height * ratio);
     const zoom = shown / width;
-    one<SVGElement>("[data-camera]").setAttribute("transform",
+    setAttr(one("[data-camera]"), "transform",
       `translate(${MAP_VIEW.width / 2} ${MAP_VIEW.height / 2}) scale(${zoom}) translate(${-x} ${-y})`);
+    // Leave out whatever the camera cannot see.
+    if (!spots.current.length) {
+      spots.current = [...root.querySelectorAll<SVGElement>("[data-spot]")].map((el) => {
+        const [x, y, reach] = el.dataset.spot!.split(" ").map(Number);
+        return { el, x, y, reach };
+      });
+    }
+    for (const spot of spots.current) {
+      setAsleep(spot.el, Math.abs(spot.x - x) > width / 2 + spot.reach || Math.abs(spot.y - y) > width / ratio / 2 + spot.reach);
+    }
     const label = Math.pow(1 / zoom, 0.8);
     root.querySelectorAll<SVGElement>("[data-label]").forEach((el) => {
-      el.setAttribute("transform", `translate(${el.dataset.label}) scale(${label})`);
+      setAttr(el, "transform", `translate(${el.dataset.label}) scale(${label})`);
       if (!el.classList.contains("map-label-strong")) el.style.opacity = String(part(p, 0.2, 0.27) * (el.dataset.far ? 1 - home : 1));
     });
 
@@ -88,7 +120,8 @@ export function VenueSection({ lang }: { lang: Language }) {
     pin.style.opacity = String(part(drop, 0, 0.15));
     pin.style.transform = `translateY(${-(1 - easeBack(drop)) * 190}px)`;
     root.querySelectorAll<SVGElement>(".venue-ring").forEach((el) => { el.style.visibility = drop === 1 ? "visible" : "hidden"; });
-    if (drop > 0.9 && !arrived.current && box.width) {
+    if (drop > 0.9 && !arrived.current) {
+      const box = card.getBoundingClientRect();
       petals.current?.burst(box.left + box.width / 2, box.top + box.height * 0.62, 26, 40);
     }
     arrived.current = drop > 0.9;

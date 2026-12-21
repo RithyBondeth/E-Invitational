@@ -8,11 +8,25 @@
   height: 100vh;
   height: 100lvh;
   overflow: clip;
+  /* Scenes that are off screen are neither styled, animated nor painted. */
+  content-visibility: auto;
 }
+/* Name what moves. A rule for everything would restyle a whole section, thousands
+   of drawn lines, each time one falls asleep or wakes. */
+[data-asleep] :is(.text-foil-on-cream, .text-foil-on-navy, .halo, .couple p, .read-on svg,
+  .reed, .lantern, .steam path, .needle, .ripple, .palm, .balloon, .venue-ring, .pin-heart, .map-cloud, .bird, .walker, .wheel, .remork-body, .map-birds),
+[data-asleep] :is(.silk, .sun, .wax)::before,
+[data-asleep] :is(.silk, .wax, .foil-glance)::after,
+/* Swaying leaves and small steps go unnoticed while the scene itself travels. */
+[data-moving] :is(.text-foil-on-cream, .text-foil-on-navy, .walker, .reed, .lantern, .steam path, .needle, .ripple, .palm, .balloon, .venue-ring, .pin-heart, .map-cloud, .bird),
+[data-moving] .sun::before { animation-play-state: paused !important; }
+/* Even a paused figure keeps a layer. Scenery out of view is left out. */
+:is(.land-near, .land-front, .land-far, .map-art) [data-asleep] { visibility: hidden; }
+:is(.land-near, .land-front, .map-art) [data-asleep] :is(.reed, .lantern, .steam path, .needle, .ripple, .palm, .balloon, .venue-ring, .pin-heart, .map-cloud, .bird, .walker, .wheel, .remork-body, .map-birds) { animation: none !important; }
 
 /* Words */
 .words .word {
-  --t: clamp(0, var(--words, 1) * (var(--count) + 5) - var(--i), 5);
+  --t: 5;
   display: inline-block;
   opacity: calc(.08 + .184 * var(--t));
   transform: perspective(500px) translateY(calc((5 - var(--t)) * .16em)) rotateX(calc((5 - var(--t)) * -15deg));
@@ -37,19 +51,21 @@
   overflow: clip;
   background: linear-gradient(#fffbf2bf, #fffaf1a8), #fcf8ef url('/images/texture-cotton-paper.png') center / 340px;
 }
-[data-pinned=true] .gate-room { position: absolute; inset: 0; pointer-events: auto; }
-.gate-rays { position: absolute; inset: 0; overflow: clip; mask: linear-gradient(#000 55%, transparent 94%); }
-.gate-rays::before {
-  content: "";
+/* Hidden until GateScene has shut the doors, or it would cover the letter. */
+[data-pinned=true] .gate-room { position: absolute; inset: 0; pointer-events: auto; visibility: hidden; }
+.mandala {
   position: absolute;
   inset: 50% auto auto 50%;
-  width: 220vmax;
+  width: max(132vmin, 118vw);
   aspect-ratio: 1;
-  margin: -110vmax;
-  background: repeating-conic-gradient(#e9c25f2b 0 5deg, transparent 5deg 12deg);
-  mask: radial-gradient(closest-side, #000, transparent 68%);
-  animation: rays 90s linear infinite;
+  margin: calc(max(132vmin, 118vw) / -2);
+  fill: #f3d68a14;
+  stroke: #c79a3f;
+  stroke-width: 1.3;
+  opacity: 1;
 }
+.mandala circle { fill: none; stroke-linecap: round; }
+.mandala-turn { opacity: .42; }
 @keyframes rays { to { transform: rotate(360deg); } }
 .gate-arch {
   --w: min(96vw, 64svh, 660px);
@@ -61,13 +77,35 @@
   background: url('/images/khmer-arch-gold.png') center / contain no-repeat;
   transform-origin: 50% 70%;
 }
-[data-pinned=false] .gate-arch:not(:nth-last-child(3)) { display: none; }
-.gate-lotus {
-  position: absolute;
-  inset: auto 0 0;
-  height: min(36vw, 22svh, 250px);
+[data-pinned=false] .gate-arch { display: none; }
+
+/* The welcome: one framed sheet, with arch and lotus joined by its border. */
+.chan { display: block; overflow: visible; }
+.welcome-card {
+  --w: min(100vw - 28px, 88svh, 700px);
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: var(--w);
+  min-height: calc(100svh - 84px);
+  margin: 68px auto 16px;
+  overflow: clip;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='-36 -36 72 72' fill='none' stroke='%23b88e37' stroke-opacity='.13'%3E%3Cg id='f'%3E%3Cpath d='M0-3C-8-8-8-16 0-22C8-16 8-8 0-3ZM0 3C-8 8-8 16 0 22C8 16 8 8 0 3ZM-3 0C-8-8-16-8-22 0C-16 8-8 8-3 0ZM3 0C8-8 16-8 22 0C16 8 8 8 3 0Z' transform='rotate(45)'/%3E%3Ccircle r='3.4'/%3E%3C/g%3E%3Cpath d='M0-36L36 0L0 36L-36 0Z'/%3E%3C/svg%3E") center / 72px,
+    linear-gradient(#fffdf6d9, #fff9ecc4), #fcf8ef url('/images/texture-cotton-paper.png') center / 340px;
+  box-shadow: 0 34px 70px -30px #21273980, 0 2px 8px #2127391f;
 }
-.gate-lotus::before, .gate-lotus::after {
+.welcome-frame {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid #c1933a;
+  outline: 1px solid #c1933a80;
+  outline-offset: -8px;
+}
+.welcome-arch, .welcome-lotus { position: absolute; inset: 12px 12px auto; }
+.welcome-arch { aspect-ratio: 756/483; background: url('/images/khmer-arch-gold.png') center / 100% no-repeat; }
+.welcome-lotus { --h: min(var(--w) * .37, 19svh); inset: auto 12px 12px; height: var(--h); }
+.welcome-lotus::before, .welcome-lotus::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -76,13 +114,25 @@
   aspect-ratio: 378/457;
   background: url('/images/khmer-lotus-bottom-gold.png') 0 100% / 200% auto no-repeat;
 }
-.gate-lotus::after { left: auto; right: 0; background-position-x: 100%; }
-.gate-welcome {
+.welcome-lotus::after { left: auto; right: 0; background-position-x: 100%; }
+.welcome-words {
   position: relative;
-  width: min(100%, 640px);
-  padding: 17svh 26px 6svh;
+  padding: calc(var(--w) * .3) 9% calc(var(--w) * .16);
   text-align: center;
 }
+.welcome-words h2 { margin-top: 8px; font-size: clamp(1.4rem, min(var(--w) * .07, 5.6svh), 3.1rem); line-height: 1.6; }
+.welcome-words .invitation-verse { font-size: clamp(.95rem, min(var(--w) * .047, 2.4svh), 1.45rem); line-height: 2; text-wrap: balance; }
+.welcome-flowers, .panel-rule { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.welcome-flowers { margin: clamp(8px, 2.2svh, 22px) 0; }
+.welcome-flowers .chan { width: 24px; }
+.welcome-flowers .chan:nth-child(2) { width: 42px; }
+.welcome-flowers::before, .welcome-flowers::after, .panel-rule::before, .panel-rule::after {
+  content: "";
+  width: 22%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b88e37);
+}
+.welcome-flowers::after, .panel-rule::after { transform: scaleX(-1); }
 .door {
   position: absolute;
   inset: 0 auto 0 0;
@@ -159,17 +209,15 @@
 }
 [data-pinned=false] :is(.door, .gate-light, .gate-seal) { display: none; }
 
+/* Moving pieces get a layer of their own, so moving them repaints nothing. */
+[data-pinned=true] > .stage :is(.door, .gate-arch, .gate-seal, .gate-light, .mandala, .welcome-card,
+  .event-art, .clock, .leg-dots i, .map-card, .sun, .sky-cloud, .land-far, .far-day, .ground-day, .land-near, .land-front, .sky, .event-turn) { will-change: transform, opacity; }
+
 /* ---------- Families ---------- */
-.thread { position: absolute; inset: 0; width: 100%; height: 100%; }
-.thread path, .knot path { fill: none; stroke: #c79a3f; stroke-width: 2; stroke-linecap: round; }
-.knot path { stroke-dasharray: 1 1; }
-.thread path { opacity: .6; }
-.knot { width: 132px; margin: auto; overflow: visible; }
-.knot path + path { stroke: #b8573f; fill: #e9a08c44; }
 .screen { perspective: 1100px; }
 .screen-panel {
   position: relative;
-  padding: 44px 22px 40px;
+  padding: 54px 26px 46px;
   border: 1px solid #c79a3f;
   outline: 1px solid #c79a3f77;
   outline-offset: -9px;
@@ -179,6 +227,40 @@
 .screen-panel::before { background: #212739; opacity: var(--shade, 0); }
 .screen-panel::after {
   background: linear-gradient(112deg, transparent 40%, #fff3c9b3 50%, transparent 60%) var(--foil, 130%) 0 / 260% 100% no-repeat;
+}
+
+.panel-crown { position: absolute; z-index: 1; top: -33px; left: calc(50% - 33px); width: 66px; filter: drop-shadow(0 4px 5px #2127394d); }
+.panel-heading { display: inline-block; padding: 5px 18px; border-block: 1px solid #c79a3f80; }
+.panel-rule { margin: 14px 0 12px; }
+.panel-rule .chan { width: 22px; }
+.garland { display: block; width: 100%; overflow: visible; }
+.garland-vine { fill: none; stroke: #7d9a56; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1 1; }
+.couple-plate {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: -2px;
+  padding: 52px 30px 46px;
+  border: 1.5px solid #d3a650;
+  outline: 1px solid #e8cb8680;
+  outline-offset: -9px;
+  background: linear-gradient(#17233f80, #17233f80), #1b2947 url('/images/texture-navy-silk.png') center / 340px;
+  box-shadow: 0 34px 60px -28px #0f1a33b3;
+}
+.couple-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 42%, #ffe9ae38 50%, transparent 58%) var(--foil, 130%) 0 / 260% 100% no-repeat;
+}
+.union { width: 118px; margin: auto; filter: drop-shadow(0 6px 10px #050a1780); }
+@media (max-width: 639px) {
+  .couple-plate { grid-template-columns: 1fr; gap: 20px; padding: 50px 18px 42px; }
+  .union { width: 92px; }
+  .garland { width: 150%; margin-left: -25%; }
 }
 
 /* ---------- The month ---------- */
@@ -238,21 +320,25 @@
 .sky-cloud { position: absolute; top: 9%; left: 8%; width: 230px; }
 .sky-cloud + .sky-cloud { top: 36%; left: 64%; width: 170px; }
 .sky-cloud + .sky-cloud + .sky-cloud { top: 3%; left: 82%; width: 200px; }
-.land-far { position: absolute; z-index: 1; left: 0; bottom: 21svh; bottom: calc(100lvh - 79svh); display: flex; height: 21svh; }
+.land-far { position: absolute; z-index: 1; left: 0; bottom: 21svh; bottom: calc(100lvh - 79svh); height: 21svh; }
+.far-dusk, .far-day { display: flex; height: 100%; }
+.far-day { position: absolute; inset: 0 auto 0 0; }
 .horizon { height: 100%; aspect-ratio: 8; flex: none; }
-.horizon-hills { fill: color-mix(in oklab, #a9c79a calc(var(--day, 0) * 100%), #7f6a94); opacity: .7; }
-.horizon-lit { fill: #fff0c8; opacity: calc(.16 + .2 * var(--day, 0)); }
-.horizon-temple { fill: color-mix(in oklab, #8a7a58 calc(var(--day, 0) * 100%), #54466f); }
+.horizon-hills { fill: #7f6a94; opacity: .7; }
+.far-day .horizon-hills { fill: #a9c79a; }
+.horizon-lit { fill: #fff0c8; opacity: .16; }
+.far-day .horizon-lit { opacity: .36; }
+.horizon-temple { fill: #54466f; }
+.far-day .horizon-temple { fill: #8a7a58; }
 .land-ground {
   position: absolute;
   z-index: 2;
   inset: auto 0 0;
   height: calc(100lvh - 78svh);
-  background:
-    linear-gradient(#fff3c455, transparent 9px),
-    radial-gradient(ellipse 60% 30% at 50% 26%, #f3dfae, transparent),
-    linear-gradient(color-mix(in oklab, #b9cc86 calc(var(--day, 1) * 100%), #6f6a86), color-mix(in oklab, #7d9a56 calc(var(--day, 1) * 100%), #413f63));
+  --earth: linear-gradient(#fff3c455, transparent 9px), radial-gradient(ellipse 60% 30% at 50% 26%, #f3dfae, transparent);
+  background: var(--earth), linear-gradient(#6f6a86, #413f63);
 }
+.ground-day { height: 100%; background: var(--earth), linear-gradient(#b9cc86, #7d9a56); }
 .land-near {
   position: absolute;
   z-index: 3;
@@ -360,6 +446,8 @@
   stroke-width: 6px;
   stroke-linejoin: round;
   paint-order: stroke;
+  /* Letters keep their shape as the camera moves, with no new layout. */
+  text-rendering: geometricPrecision;
 }
 .map-label-strong text { font-size: 28px; fill: #8f2f27; }
 .ripple { animation: ripple 5s linear infinite; }
@@ -404,17 +492,15 @@
   .event-cards { height: 60svh; padding-top: 58px; }
   .event-card { padding: 14px 16px; }
   .clock { width: 58px; }
-  .gate-welcome { padding-top: 21svh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .stage *, .event-list * { animation: none !important; }
   .map-cloud, .map-birds { display: none; }
 }
 
-/* Phones on their side: the arch sits above the words, not around them. */
+/* Phones on their side: the sheet is taller than the screen. */
 @media (max-height: 539px) {
-  .gate-arch { --w: 230px; top: 22px; }
-  .gate-welcome { padding-top: 172px; }
+  .welcome-card { --w: min(100vw - 28px, 560px); }
 }
 /* Room for the long strokes that foil would otherwise cut off. */
 .night-footer .word { padding: .12em .22em; margin: -.12em -.22em; }

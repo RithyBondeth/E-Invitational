@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { paintBody, paintWings, type WingColours } from "@/lib/flying-art";
+import { watchVisible } from "@/lib/scroll-scene";
+import { whenIdle } from "@/lib/when-idle";
 
 type Point = [x: number, y: number];
 
@@ -19,17 +21,23 @@ const COLOURS: WingColours[] = [
 ];
 
 /** Two butterflies, one for each of the couple, that visit the lotuses. */
-export function Butterflies() {
+export function Butterflies({ flying }: { flying: boolean }) {
   const root = useRef<HTMLDivElement>(null);
+
+  // The wings are detailed. Paint them one at a time while the envelope is
+  // still sealed, so the letter can land without a pause.
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const jobs = [...root.current!.children].flatMap((el, i) => [
+      ...[...el.querySelectorAll<HTMLCanvasElement>(".wing")].map((wing) => () => paintWings(wing, COLOURS[i])),
+      () => paintBody(el.querySelector<HTMLCanvasElement>(".body")!),
+    ]);
+    return whenIdle(jobs);
+  }, []);
 
   useEffect(() => {
     const field = root.current!;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    [...field.children].forEach((el, i) => {
-      el.querySelectorAll<HTMLCanvasElement>(".wing").forEach((wing) => paintWings(wing, COLOURS[i]));
-      paintBody(el.querySelector<HTMLCanvasElement>(".body")!);
-    });
+    if (!flying || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const flock = [...field.children].map((el, i) => ({
       el: el as HTMLElement,
@@ -100,19 +108,18 @@ export function Butterflies() {
       frame = visible ? requestAnimationFrame(tick) : 0;
     };
 
-    const watcher = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const unwatch = watchVisible(field, (seen) => {
+      visible = seen;
       if (visible && !frame) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
       }
     });
-    watcher.observe(field);
     return () => {
       cancelAnimationFrame(frame);
-      watcher.disconnect();
+      unwatch();
     };
-  }, []);
+  }, [flying]);
 
   return (
     <div ref={root} className="butterflies" aria-hidden="true">

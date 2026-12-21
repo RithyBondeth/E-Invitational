@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { INVITATION_DATA, type Language, type ScheduleMilestone } from "@/lib/invitation-data";
-import { easeInOut, mix, part, usePinned, useScene } from "@/lib/scroll-scene";
+import { easeInOut, mix, part, setAsleep, setAttr, usePinned, useScene } from "@/lib/scroll-scene";
 import { EventArt, Foreground, Horizon, SkyCloud } from "./MorningArt";
 import { ScrollReveal } from "./ScrollReveal";
 import { Words } from "./Words";
@@ -55,6 +55,16 @@ export function ScheduleSection({ lang }: { lang: Language }) {
   const pinned = usePinned();
   const isKm = lang === "km";
 
+  // The land is wide enough for any screen. Draw only the stretch in view.
+  useEffect(() => {
+    if (!pinned) return;
+    const watcher = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) setAsleep(target, !isIntersecting);
+    });
+    track.current!.querySelectorAll(".land-front > svg, .land-far svg").forEach((pond) => watcher.observe(pond));
+    return () => watcher.disconnect();
+  }, [pinned]);
+
   useScene(track, "pin", pinned, (p, root) => {
     const first = easeInOut(part(p, 0.2, 0.42));
     const second = easeInOut(part(p, 0.6, 0.82));
@@ -67,12 +77,12 @@ export function ScheduleSection({ lang }: { lang: Language }) {
     one(".land-front").style.transform = `translateX(${-leg * 26 - p * 6}%)`;
     one(".sky-morning").style.opacity = String(first);
     one(".sky-noon").style.opacity = String(second);
-    one(".land-ground").style.setProperty("--day", String(Math.min(1, 0.35 + leg * 0.45)));
-    one(".land-far").style.setProperty("--day", String(leg / 2));
+    // Daylight is a second drawing that fades in. Recolouring one would redraw it.
+    one(".ground-day").style.opacity = String(Math.min(1, 0.35 + leg * 0.45));
+    one(".far-day").style.opacity = String(leg / 2);
 
     const arc = mix(0.1, 0.62, p) * Math.PI;
     one(".sun").style.transform = `translate(${mix(4, 82, p)}vw, ${mix(66, 7, Math.sin(arc))}vh)`;
-    one(".sun").style.setProperty("--heat", String(1 - leg / 2));
     root.querySelectorAll<SVGElement>(".sky-cloud").forEach((cloud, i) => {
       cloud.style.transform = `translateX(${(0.5 - p) * (34 + i * 26)}vw)`;
     });
@@ -81,13 +91,17 @@ export function ScheduleSection({ lang }: { lang: Language }) {
       const angle = (i - leg) * 180;
       const facing = Math.abs(angle) < 90;
       card.style.visibility = facing ? "visible" : "hidden";
+      if (!facing) return;
       card.style.transform = `translateZ(-60px) rotateY(${angle}deg) translateZ(60px) scale(${1 - Math.min(0.14, Math.abs(angle) / 600)})`;
-      card.querySelector(".hand-hour")!.setAttribute("transform", `rotate(${hour * 30})`);
-      card.querySelector(".hand-minute")!.setAttribute("transform", `rotate(${hour * 360})`);
+      setAttr(card.querySelector(".hand-hour")!, "transform", `rotate(${hour * 30})`);
+      setAttr(card.querySelector(".hand-minute")!, "transform", `rotate(${hour * 360})`);
     });
     root.querySelectorAll<HTMLElement>(".leg").forEach((scene, i) => {
       const near = 1 - Math.min(1, Math.abs(i - leg));
-      scene.firstElementChild!.setAttribute("style", `transform: translateY(${(1 - near) * 16}%) scale(${mix(0.8, 1, near)}); opacity: ${part(near, 0.04, 0.4)}`);
+      setAsleep(scene, !near);
+      const art = scene.firstElementChild as SVGElement;
+      art.style.transform = `translateY(${(1 - near) * 16}%) scale(${mix(0.8, 1, near)})`;
+      art.style.opacity = String(part(near, 0.04, 0.4));
     });
     root.querySelectorAll<HTMLElement>(".leg-dots i").forEach((dot, i) => {
       dot.style.transform = `scaleX(${part(p, i / 3, (i + 1) / 3)})`;
@@ -114,8 +128,11 @@ export function ScheduleSection({ lang }: { lang: Language }) {
             <div className="sky sky-dawn" /><div className="sky sky-morning" /><div className="sky sky-noon" />
             <div className="sun" aria-hidden="true" />
             <SkyCloud /><SkyCloud /><SkyCloud />
-            <div className="land-far" aria-hidden="true"><Horizon /><Horizon /></div>
-            <div className="land-ground" aria-hidden="true" />
+            <div className="land-far" aria-hidden="true">
+              <div className="far-dusk"><Horizon /><Horizon /></div>
+              <div className="far-day"><Horizon /><Horizon /></div>
+            </div>
+            <div className="land-ground" aria-hidden="true"><div className="ground-day" /></div>
             <div className="land-near" aria-hidden="true">
               {INVITATION_DATA.schedule.map((item) => <div key={item.id} className="leg"><EventArt scene={item.icon} /></div>)}
             </div>

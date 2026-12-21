@@ -1,4 +1,4 @@
-// Petal and butterfly artwork, painted once into small canvases and reused.
+// Flower and butterfly artwork, painted once into small canvases and reused.
 
 type RGB = [number, number, number];
 
@@ -33,93 +33,112 @@ function noise(x: number, y: number) {
     + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
 }
 
-export const PETAL_SIZE = 168;
+const FLOWER_SIZE = 168;
+const QUARTER = Math.PI / 2;
 
-interface PetalForm {
-  /** Sideways curve of the spine, half width, and how far one edge rolls over. */
-  bend: number; width: number; roll: number;
-}
-
-const FORMS: PetalForm[] = [
-  { bend: 0.03, width: 0.33, roll: 0 },
-  { bend: 0.16, width: 0.29, roll: 0.42 },
-  { bend: -0.24, width: 0.21, roll: 0.62 },
-];
-
-/** A lotus petal: cupped, finely veined, pale at the base and deep at the tip. */
-function paintPetal(light: RGB, deep: RGB, form: PetalForm) {
+/**
+ * Phka chan, the flower carved across the walls of Angkor: a beaded round
+ * heart, four pointed petals on the diagonals and four small ones between.
+ * `lean` tips the bloom away from the viewer, from 0 (open) to 1.
+ */
+function paintChan(light: RGB, deep: RGB, lean: number) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = PETAL_SIZE;
+  canvas.width = canvas.height = FLOWER_SIZE;
   const context = canvas.getContext("2d")!;
-  const image = context.createImageData(PETAL_SIZE, PETAL_SIZE);
-  const heart: RGB = [255, 247, 214];
+  const image = context.createImageData(FLOWER_SIZE, FLOWER_SIZE);
+  const heart: RGB = [255, 246, 208];
   const white: RGB = [255, 255, 250];
-  const shade = blend(deep, [52, 42, 78], 0.34);
+  const gold: RGB = [232, 180, 78];
+  const bronze: RGB = [122, 74, 22];
+  const shade = blend(deep, [52, 42, 78], 0.38);
+  const half = FLOWER_SIZE / 2;
 
-  for (let py = 0; py < PETAL_SIZE; py++) {
-    for (let px = 0; px < PETAL_SIZE; px++) {
-      const x = px / PETAL_SIZE - 0.5;
-      const u = 1 - (py / PETAL_SIZE - 0.03) / 0.94; // 0 at the base, 1 at the tip
-      if (u <= 0 || u >= 1) continue;
-      const spine = form.bend * (4 * u * (1 - u) - 0.5) + 0.012 * Math.sin(u * 9);
-      // Narrow claw, broad shoulder, drawn-out point.
-      const outline = form.width * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.72)), 0.8)
-        * (0.55 + 0.62 * smooth(0, 0.5, u)) * (1 + 0.025 * Math.sin(u * 21));
-      const v = (x - spine) / Math.max(outline, 0.001);
-      const edge = (1 - Math.abs(v)) * outline * PETAL_SIZE;
-      if (edge <= 0) continue;
+  const petal = (x: number, y: number, turn: number, reach: number, breadth: number) => {
+    const angle = Math.atan2(y, x) - turn;
+    const axis = Math.round(angle / QUARTER) * QUARTER + turn;
+    const length = reach * (1 - lean * 0.34 * Math.sin(axis));
+    const along = x * Math.cos(axis) + y * Math.sin(axis);
+    const across = -x * Math.sin(axis) + y * Math.cos(axis);
+    const u = along / length;
+    if (u <= 0.02 || u >= 1) return { u, v: 9, edge: -9, axis };
+    // A full shoulder drawn out to a point.
+    const width = breadth * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.86)), 0.72) * (1 - 0.2 * u);
+    const v = (across - 0.03 * Math.sin(u * 5)) / Math.max(width, 0.001);
+    return { u, v, edge: (1 - Math.abs(v)) * width * half, axis };
+  };
 
-      const fold = 1 - form.roll * Math.sin(Math.PI * clamp(u * 1.05)) * 0.75;
-      const under = form.roll > 0 && v > fold;
+  const paint = ({ u, v, axis }: { u: number; v: number; axis: number }, small: boolean): RGB => {
+    let colour = blend(heart, light, smooth(0.12, 0.5, u));
+    colour = blend(colour, deep, (small ? 0.62 : 0.72) * smooth(0.45, 1, u + 0.16 * Math.abs(v)));
+    const vein = Math.pow(0.5 + 0.5 * Math.cos(v * (small ? 13 : 24) + 0.4 * Math.sin(u * 9)), 8);
+    const fine = Math.pow(0.5 + 0.5 * Math.cos(v * 61 + noise(u * 14, v * 6) * 4), 5);
+    colour = blend(colour, deep, (0.4 * vein + 0.14 * fine) * smooth(0.1, 0.3, u) * (1 - 0.4 * u));
+    colour = blend(colour, shade, Math.exp(-Math.pow(v * 13, 2)) * 0.4 * (1 - u));
+    // Rounded petals under light from the upper left.
+    const nx = Math.cos(axis) * (u - 0.45) - Math.sin(axis) * v * 0.7;
+    const ny = Math.sin(axis) * (u - 0.45) + Math.cos(axis) * v * 0.7;
+    const lit = -(nx * 0.6 + ny * 0.8);
+    colour = blend(colour, white, clamp(lit) * 0.85);
+    return blend(colour, shade, clamp(-lit) * 0.62);
+  };
 
-      let colour = blend(heart, light, smooth(0, 0.34, u));
-      colour = blend(colour, deep, 0.78 * smooth(0.5, 1, u + 0.12 * Math.abs(v)));
+  for (let py = 0; py < FLOWER_SIZE; py++) {
+    for (let px = 0; px < FLOWER_SIZE; px++) {
+      const x = (px + 0.5) / half - 1, y = (py + 0.5) / half - 1;
+      const r = Math.hypot(x, y * (1 + lean * 0.16));
+      const main = petal(x, y, QUARTER / 2, 0.97, 0.37);
+      const small = petal(x, y, 0, 0.72, 0.19);
+      let colour: RGB = [0, 0, 0];
+      let alpha = 0;
 
-      // Veins run from the claw and fan out along the petal.
-      const fan = v * (1 + 0.25 * u);
-      const vein = Math.pow(0.5 + 0.5 * Math.cos(fan * 41 + 0.5 * Math.sin(u * 13)), 9);
-      const fine = Math.pow(0.5 + 0.5 * Math.cos(fan * 103 + noise(u * 14, v * 6) * 4), 5);
-      colour = blend(colour, deep, (0.42 * vein + 0.16 * fine) * smooth(0.02, 0.2, u) * (1 - 0.35 * u));
-      const midrib = Math.exp(-Math.pow(v * 15, 2)) * (1 - u * 0.75);
-      colour = blend(colour, heart, midrib * 0.55);
-
-      // Light from the upper left across a cupped surface.
-      const cup = -v * 0.5 + 0.18 * (u - 0.4);
-      colour = blend(colour, white, clamp(cup) * 0.85);
-      colour = blend(colour, shade, clamp(-cup) * 0.72);
-      const gloss = Math.exp(-(Math.pow((v + 0.36) * 4.4, 2) + Math.pow((u - 0.6) * 3.3, 2)));
-      colour = blend(colour, white, gloss * (0.5 + 0.3 * fine));
-
-      if (under) {
-        const across = (v - fold) / (1 - fold);
-        colour = blend(blend(deep, light, 0.35 + 0.5 * across), shade, 0.42 * (1 - across));
-        colour = blend(colour, deep, 0.22 * fine);
-      } else if (form.roll > 0) {
-        colour = blend(colour, shade, 0.5 * smooth(fold - 0.22, fold, v));
+      if (small.edge > 0) {
+        colour = paint(small, true);
+        colour = blend(colour, shade, 0.6 * Math.exp(-Math.max(0, -main.edge) / 5));
+        alpha = clamp(small.edge / 1.4);
+      }
+      if (main.edge > 0) {
+        const cover = clamp(main.edge / 1.4);
+        const front = blend(paint(main, false), main.v < 0 ? white : deep, 0.5 * Math.exp(-main.edge / 2.2));
+        colour = alpha ? blend(colour, front, cover) : front;
+        alpha = Math.max(alpha, cover);
       }
 
-      const grain = (noise(px * 0.55, py * 0.55) - 0.5) * 13;
-      const rim = Math.exp(-edge / 2.2);
-      colour = blend(colour, v < 0 ? white : deep, rim * 0.55);
+      // The heart: a domed boss inside a ring of beads.
+      if (r < 0.36) colour = blend(colour, shade, 0.55 * smooth(0.36, 0.26, r));
+      const around = Math.atan2(y, x) / (Math.PI * 2) * 14;
+      const beadX = (around - Math.floor(around) - 0.5) * 2 * Math.PI * 0.225 / 14;
+      const bead = Math.hypot(beadX, r - 0.225) / 0.047;
+      if (r < 0.27) {
+        colour = bronze;
+        alpha = 1;
+        if (bead < 1) colour = blend(gold, white, clamp(0.75 - bead) * 0.9);
+      }
+      if (r < 0.165) {
+        const dome = clamp(0.62 - (x * 0.6 + y * 0.8) * 3.6);
+        colour = blend(blend(bronze, gold, smooth(0.165, 0.13, r)), white, dome * 0.62);
+        const seed = Math.pow(0.5 + 0.5 * Math.cos(x * 74) * Math.cos(y * 74), 3);
+        colour = blend(colour, bronze, seed * 0.3);
+      }
 
-      const at = (py * PETAL_SIZE + px) * 4;
+      const grain = (noise(px * 0.55, py * 0.55) - 0.5) * 12;
+      const at = (py * FLOWER_SIZE + px) * 4;
       image.data[at] = colour[0] + grain;
       image.data[at + 1] = colour[1] + grain;
       image.data[at + 2] = colour[2] + grain;
-      image.data[at + 3] = 255 * clamp(edge / 1.4) * (0.93 + 0.07 * vein);
+      image.data[at + 3] = 255 * alpha;
     }
   }
   context.putImageData(image, 0, 0);
   return canvas;
 }
 
-let petals: HTMLCanvasElement[] | undefined;
+let flowers: HTMLCanvasElement[] | undefined;
 
-/** Every petal form in every colour. */
-export function petalArt(tints: [light: string, deep: string][]) {
-  petals ??= tints.flatMap(([light, deep]) =>
-    FORMS.map((form) => paintPetal(rgb(light), rgb(deep), form)));
-  return petals;
+/** Phka chan in every colour, open and half turned away. */
+export function flowerArt(tints: [light: string, deep: string][]) {
+  flowers ??= tints.flatMap(([light, deep]) =>
+    [0, 0.7].map((lean) => paintChan(rgb(light), rgb(deep), lean)));
+  return flowers;
 }
 
 export interface WingColours {

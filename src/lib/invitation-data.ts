@@ -50,6 +50,8 @@ export const INVITATION_DATA = {
       fullEn: "LON Sokponleu",
       givenKm: "សុខពន្លឺ",
       givenEn: "Sokponleu",
+      /** The name on the first screen, above the envelope. */
+      coverEn: "Panha",
       familyKm: "លន់",
       familyEn: "LON",
       roleKm: "កូនប្រុសនាម",
@@ -166,41 +168,4 @@ const KHMER_DIGITS = ["០", "១", "២", "៣", "៤", "៥", "៦", "៧", "�
 
 export function toKhmerDigits(value: string | number): string {
   return String(value).replace(/\d/g, (digit) => KHMER_DIGITS[Number(digit)] ?? digit);
-}
-
-export function buildGoogleCalendarUrl(): string {
-  const title = encodeURIComponent(
-    "ពិធីភ្ជាប់ពាក្យ លន់ សុខពន្លឺ & ស៊ិន មរកត | Engagement of LON Sokponleu & SIN Morokot"
-  );
-  const details = encodeURIComponent(
-    "សិរីមង្គលពិធីភ្ជាប់ពាក្យ\n" +
-      "7:30 AM - Arrival of Honored Guests (ភ្ញៀវកិត្តិយសអញ្ជើញមកដល់)\n" +
-      "8:02 AM - Hae Chomnoun & Engagement Blessing (ពិធីហែជំនូន និងនិយាយជើងការ)\n" +
-      "11:00 AM - Grand Engagement Banquet (អញ្ជើញភ្ញៀវកិត្តិយសពិសាភោជនីយាហារ)\n\n" +
-      `Map: ${INVITATION_DATA.venue.googleMapsUrl}`
-  );
-  const location = encodeURIComponent("13.384631, 103.869017 (Siem Reap, Cambodia)");
-  const dates = "20270110T003000Z/20270110T070000Z";
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
-}
-
-export function buildIcsContent(): string {
-  return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Sokponleu & Morokot//Engagement Invitation//EN",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
-    "BEGIN:VEVENT",
-    "UID:engagement-sokponleu-morokot-20270110@khmer-invite",
-    "DTSTAMP:20261221T000000Z",
-    "DTSTART:20270110T003000Z",
-    "DTEND:20270110T070000Z",
-    "SUMMARY:Engagement Ceremony — LON Sokponleu & SIN Morokot",
-    "DESCRIPTION:7:30 AM Arrival of Honored Guests\\n8:02 AM Traditional Procession (Hae Chomnoun) & Engagement Blessing\\n11:00 AM Grand Engagement Banquet\\nGoogle Maps: https://www.google.com/maps/search/13.384631,+103.869017",
-    "LOCATION:Siem Reap, Cambodia (13.384631, 103.869017)",
-    "GEO:13.384631;103.869017",
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].join("\r\n");
 }

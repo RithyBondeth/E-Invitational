@@ -62,7 +62,7 @@ function AngkorWat() {
 
 function SugarPalm({ x, y, s = 1, delay = 0 }: { x: number; y: number; s?: number; delay?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g data-spot={`${x} ${y} ${70 * s}`} transform={`translate(${x} ${y}) scale(${s})`}>
       <ellipse cx="2" cy="0" rx="9" ry="2.4" fill="#54602f" opacity=".28" />
       <g className="palm" style={{ animationDelay: `${-delay}s` }}>
         <path d="M-1.6 0Q-.4 -16 .4 -33L2.6 -33Q2 -16 2 0Z" fill="#8c6c43" stroke={INK} strokeWidth=".5" />
@@ -198,7 +198,7 @@ function Cloud({ y, delay, s }: { y: number; delay: number; s: number }) {
 
 function Lotus({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g data-spot={`${x} ${y} ${30 * s}`} transform={`translate(${x} ${y}) scale(${s})`}>
       <ellipse cx="0" cy="4" rx="21" ry="8" fill="#8cc5de" stroke="#5a9cc0" strokeWidth=".8" />
       <path d="M-14 4a6 2.6 0 1 0 9 -2l-4 2zM7 7a5 2.2 0 1 0 6 -3l-3 2z" fill="#6f9a4e" stroke="#4b7336" strokeWidth=".5" />
       <path d="M0 4Q-11 3 -11 -5Q-5 -4 -3 -1Q-7 -6 -4 -11Q0 -8 0 -4Q0 -8 4 -11Q7 -6 3 -1Q5 -4 11 -5Q11 3 0 4Z" fill="#e9dcfa" stroke="#8069ad" strokeWidth=".7" />
@@ -212,7 +212,7 @@ function PopUp({ at, name, scale = 1, children }: {
   at: { x: number; y: number }; name: string; scale?: number; children: ReactNode;
 }) {
   return (
-    <g transform={`translate(${at.x} ${at.y}) scale(${scale})`}>
+    <g data-spot={`${at.x} ${at.y} 130`} transform={`translate(${at.x} ${at.y}) scale(${scale})`}>
       <g className="pop-up" data-pop={name}>{children}</g>
     </g>
   );
@@ -263,7 +263,7 @@ export function MapIllustration({ lang }: { lang: Language }) {
         <rect x="-700" y="-300" width="2000" height="1600" fill="#f4e7c8" />
         <g className="map-land" fill="none" strokeLinecap="round" strokeLinejoin="round">
           {PADDIES.map(([x, y, w, h, r]) => (
-            <g key={`${x},${y}`} transform={`rotate(${r} ${x + w / 2} ${y + h / 2})`}>
+            <g key={`${x},${y}`} data-spot={`${x + w / 2} ${y + h / 2} ${(w + h) / 2}`} transform={`rotate(${r} ${x + w / 2} ${y + h / 2})`}>
               <rect x={x} y={y} width={w} height={h} rx="4" fill="#d5dda2" />
               <rect x={x} y={y} width={w} height={h} rx="4" fill="url(#paddy)" stroke="#a9b56f" strokeWidth="1.6" />
               <path d={`M${x + w / 2} ${y}V${y + h}M${x} ${y + h * 0.48}H${x + w}`} stroke="#eee3ba" strokeWidth="2.6" />

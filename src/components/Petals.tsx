@@ -2,10 +2,11 @@
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import { SILK_PALETTE } from "@/lib/invitation-data";
-import { petalArt } from "@/lib/flying-art";
+import { flowerArt } from "@/lib/flying-art";
+import { watchVisible } from "@/lib/scroll-scene";
 
 export interface PetalsHandle {
-  /** Throw petals and gold dust from a point in viewport coordinates. */
+  /** Throw flowers and gold dust from a point in viewport coordinates. */
   burst: (x: number, y: number, petals: number, dust: number) => void;
 }
 
@@ -42,7 +43,7 @@ function dustSprite() {
 }
 
 /**
- * Lotus petals in the couple's four silk colours, with floating gold light.
+ * Phka chan flowers in the couple's four silk colours, with floating gold light.
  * Most fall behind the stationery. The few in front keep to the margins so
  * they never cover the wording.
  */
@@ -59,7 +60,7 @@ export function Petals({ ref, ambient = true }: { ref?: Ref<PetalsHandle>; ambie
     const layers = [back.current!, front.current!];
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const contexts = layers.map((layer) => layer.getContext("2d")!);
-    const sprites = petalArt(TINTS);
+    const sprites = flowerArt(TINTS);
     const spark = dustSprite();
     const petals: Petal[] = [];
     const dust: Dust[] = [];
@@ -82,9 +83,9 @@ export function Petals({ ref, ambient = true }: { ref?: Ref<PetalsHandle>; ambie
     };
     const newPetal = (inFront: boolean): Petal => ({
       x: 0, y: 0, vx: 0, vy: 0, age: 0, loose: false, front: inFront,
-      size: inFront ? between(19, 29) : between(10, 23),
+      size: inFront ? between(17, 25) : between(9, 21),
       angle: between(0, 6.3), spin: between(-0.7, 0.7),
-      flip: between(0, 6.3), flipSpeed: between(0.8, 2),
+      flip: between(0, 6.3), flipSpeed: between(0.5, 1.3),
       art: Math.floor(Math.random() * sprites.length),
     });
 
@@ -108,7 +109,7 @@ export function Petals({ ref, ambient = true }: { ref?: Ref<PetalsHandle>; ambie
         const angle = between(-Math.PI * 0.95, -Math.PI * 0.05);
         const speed = between(420, 1250) * force;
         petals.push({
-          ...newPetal(true), loose: true, x, y, size: between(13, 27),
+          ...newPetal(true), loose: true, x, y, size: between(11, 24),
           vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
           spin: between(-4, 4), flipSpeed: between(3, 7),
         });
@@ -132,7 +133,7 @@ export function Petals({ ref, ambient = true }: { ref?: Ref<PetalsHandle>; ambie
       c.globalAlpha = fade * (petal.front ? 0.95 : 0.3 + petal.size / 45);
       c.translate(petal.x, petal.y);
       c.rotate(petal.angle);
-      c.transform(0.3 + 0.7 * Math.abs(turn), 0.2 * Math.sin(petal.flip * 0.7), 0, 0.82 + 0.18 * Math.cos(petal.flip * 0.7), 0, 0);
+      c.transform(0.42 + 0.58 * Math.abs(turn), 0.2 * Math.sin(petal.flip * 0.7), 0, 0.82 + 0.18 * Math.cos(petal.flip * 0.7), 0, 0);
       c.drawImage(sprites[petal.art], -petal.size, -petal.size, petal.size * 2, petal.size * 2);
       c.restore();
     };
@@ -226,16 +227,15 @@ export function Petals({ ref, ambient = true }: { ref?: Ref<PetalsHandle>; ambie
       frame = requestAnimationFrame(tick);
     };
 
-    const watcher = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const unwatch = watchVisible(layers[0], (seen) => {
+      visible = seen;
       wake();
     });
-    watcher.observe(layers[0]);
 
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
-      watcher.disconnect();
+      unwatch();
       throwPetals.current = () => {};
     };
   }, [ambient]);

@@ -116,7 +116,7 @@ export function InvitationCover({
             <Lotus />
             <p className="cover-title">{ceremonyTitle[lang]}</p>
             <h1 className="couple-script" lang="en">
-              {couple.groom.givenEn} <span>&amp;</span> {couple.bride.givenEn}
+              {couple.groom.coverEn} <span>&amp;</span> {couple.bride.givenEn}
             </h1>
           </div>
 

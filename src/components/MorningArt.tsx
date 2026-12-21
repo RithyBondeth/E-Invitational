@@ -31,6 +31,10 @@ export function ArtTextures() {
         <linearGradient id="tx-fall" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".24" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#3b1f2a" stopOpacity=".36" /></linearGradient>
         <radialGradient id="tx-ball" cx=".34" cy=".3" r=".78"><stop stopColor="#fff" stopOpacity=".6" /><stop offset=".4" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#4a1f1a" stopOpacity=".42" /></radialGradient>
         <radialGradient id="tx-face" cx=".4" cy=".36" r=".72"><stop stopColor="#fff2df" stopOpacity=".5" /><stop offset=".55" stopColor="#fff2df" stopOpacity="0" /><stop offset="1" stopColor="#6b2f18" stopOpacity=".38" /></radialGradient>
+        {([["gold", "#c08a35", "#fff0bd", "#d9a441"], ["lavender", "#7d62b8", "#efe7fc", "#a48bd6"], ["cream", "#d59b3e", "#fffdf0", "#eccb84"], ["sky", "#4f93c0", "#e6f5fd", "#8cc4e4"]] as const).map(([id, deep, pale, tip]) => (
+          <linearGradient key={id} id={`chan-${id}`} x2="0" y2="1"><stop stopColor={tip} /><stop offset=".5" stopColor={pale} /><stop offset="1" stopColor={deep} /></linearGradient>
+        ))}
+        <radialGradient id="chan-heart" cx=".36" cy=".32" r=".8"><stop stopColor="#fffbe6" /><stop offset=".5" stopColor="#eebf5c" /><stop offset="1" stopColor="#a56f1f" /></radialGradient>
         <linearGradient id="tx-gold" x2="0" y2="1"><stop stopColor="#fff0b8" /><stop offset=".4" stopColor="#e9b94f" /><stop offset="1" stopColor="#a56f1f" /></linearGradient>
       </defs>
     </svg>

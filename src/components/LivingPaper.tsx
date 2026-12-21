@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { watchVisible } from "@/lib/scroll-scene";
 
 export type LetterPhase = "sealed" | "opening" | "open";
 
@@ -174,11 +175,10 @@ export function LivingPaper({ phase }: { phase: LetterPhase }) {
     });
     resize.observe(el);
 
-    const watcher = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const unwatch = watchVisible(el, (seen) => {
+      visible = seen;
       if (visible) start();
     });
-    watcher.observe(el);
 
     const sheet = el.parentElement!;
     const onMove = (event: PointerEvent) => {
@@ -214,7 +214,7 @@ export function LivingPaper({ phase }: { phase: LetterPhase }) {
       wake.current = () => {};
       cancelAnimationFrame(frame);
       resize.disconnect();
-      watcher.disconnect();
+      unwatch();
       sheet.removeEventListener("pointermove", onMove);
       sheet.removeEventListener("pointerleave", onLeave);
       sheet.removeEventListener("pointercancel", onLeave);

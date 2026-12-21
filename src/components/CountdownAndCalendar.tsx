@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import {
   INVITATION_DATA,
-  buildGoogleCalendarUrl,
-  buildIcsContent,
   toKhmerDigits,
   type Language,
 } from "@/lib/invitation-data";
@@ -72,19 +70,6 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
     return () => window.clearInterval(id);
   }, []);
 
-  const handleDownloadIcs = () => {
-    const content = buildIcsContent();
-    const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "Engagement-Sokponleu-Morokot-2027-01-10.ics";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   const units = [
     {
       key: "days",
@@ -117,7 +102,7 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
       id="save-the-date"
       ref={section}
       style={reduced ? undefined : { clipPath }}
-      className="relative scroll-mt-12 night-calendar text-[#FDFED2] border-y border-[#E2C278]/35 overflow-clip"
+      className="relative scroll-mt-12 pb-24 sm:pb-32 night-calendar text-[#FDFED2] border-y border-[#E2C278]/35 overflow-clip"
     >
       <div className="silk" aria-hidden="true" />
       <div className="relative z-10 mx-auto max-w-[780px] px-6 pt-24 sm:pt-32 text-center">
@@ -163,43 +148,6 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
       </div>
 
       <CalendarScene lang={lang} />
-
-      <div className="relative z-10 px-6 pt-10 pb-24 sm:pb-32">
-        <ScrollReveal className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-          <a
-            href={buildGoogleCalendarUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cream-on-navy-btn foil-glance w-full sm:w-auto rounded-full px-8 py-3.5 text-xs sm:text-sm font-semibold"
-          >
-            <span
-              className={
-                isKm
-                  ? "khmer-body"
-                  : "font-ceremonial tracking-[0.1em] uppercase"
-              }
-            >
-              {isKm ? "រក្សាទុកក្នុង Google Calendar" : "Add to Google Calendar"}
-            </span>
-          </a>
-
-          <button
-            type="button"
-            onClick={handleDownloadIcs}
-            className="w-full sm:w-auto rounded-full border border-[#FDFED2]/35 px-8 py-3.5 text-xs sm:text-sm text-[#FDFED2] hover:border-[#FDFED2] hover:bg-[#FDFED2]/10 transition-colors cursor-pointer"
-          >
-            <span
-              className={
-                isKm
-                  ? "khmer-body"
-                  : "font-ceremonial tracking-[0.1em] uppercase"
-              }
-            >
-              {isKm ? "ទាញយកប្រតិទិន (.ics)" : "Apple / Outlook (.ics)"}
-            </span>
-          </button>
-        </ScrollReveal>
-      </div>
     </motion.section>
   );
 }

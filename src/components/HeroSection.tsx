@@ -26,7 +26,7 @@ export function HeroSection({ lang, guestName, phase }: HeroSectionProps) {
   return (
     <div className="letter-paper">
       <LivingPaper phase={phase} />
-      {isOpen && <Butterflies />}
+      <Butterflies flying={isOpen} />
       <img className="letter-crest" alt="" src="/images/khmer-crest-gold.png" width={129} height={155} />
       <h1 ref={heading} tabIndex={-1}>
         <span lang="km">{ceremonyTitle.km}</span>

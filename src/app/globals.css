@@ -34,6 +34,9 @@
 
 html {
   background-color: #111b30;
+  /* Always show the scroll bar, or the letter steps aside as it appears. */
+  overflow: hidden scroll;
+  scrollbar-gutter: stable;
   color: #212739;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -76,7 +79,8 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: foilBreath 9s ease-in-out infinite;
+  /* The gleam is slow, so a few steps a second are enough. */
+  animation: foilBreath 9s steps(54) infinite;
 }
 
 /* Luminous Champagne-Cream gold foil text tuned for deep Royal Midnight Blue (#212739) silk */
@@ -93,7 +97,8 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: foilBreath 9s ease-in-out infinite;
+  /* The gleam is slow, so a few steps a second are enough. */
+  animation: foilBreath 9s steps(54) infinite;
 }
 
 /* Authentic Khmer typography: generous vertical clearance for tall diacritics & subscripts,
@@ -164,21 +169,6 @@ body {
   transform: translateY(-1.5px);
   border-color: rgba(184, 142, 55, 0.85);
   background: rgba(253, 254, 210, 0.65);
-}
-
-.cream-on-navy-btn {
-  background: linear-gradient(135deg, #fdfed2 0%, #f1e4b8 55%, #e5cd89 100%);
-  color: #212739;
-  box-shadow:
-    0 14px 32px -10px rgba(7, 10, 19, 0.55),
-    inset 0 1px 0 rgba(255, 255, 250, 0.9);
-  transition: transform 300ms cubic-bezier(0.19, 1, 0.22, 1),
-    box-shadow 300ms ease;
-}
-
-.cream-on-navy-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 20px 40px -10px rgba(7, 10, 19, 0.72);
 }
 
 /* Shimmering foil glance sweep utility */
