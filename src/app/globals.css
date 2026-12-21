@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #212739;
+  --color-navy-deep: #171c2b;
+  --color-navy-muted: #4b5369;
+  --color-cream-paper: #faf5e6;
+  --color-cream-glow: #fdfed2;
+  --color-lavender: #c2b6d6;
+  --color-sky: #bde0f4;
+  --color-sage: #e2e9b8;
+  --color-gold-deep: #8c661c;
+  --color-gold: #b88e37;
+  --color-gold-light: #e2c278;
+
+  --font-khmer-display: var(--font-moul), "Moul", serif;
+  --font-khmer-sans: var(--font-kantumruy), "Kantumruy Pro", sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-ceremonial: var(--font-cinzel), "Cinzel", Georgia, serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --navy: #212739;
+  --cream-paper: #faf5e6;
+  --cream-glow: #fdfed2;
+  --lavender: #c2b6d6;
+  --sky: #bde0f4;
+  --sage: #e2e9b8;
+  --gold: #b88e37;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #212739;
+  color: #212739;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #faf5e6;
+  color: #212739;
+  overflow-x: clip;
+  font-family: var(--font-kantumruy), var(--font-jakarta), system-ui, sans-serif;
+}
+
+/* Photorealistic 600gsm handmade cotton rag paper layered with organic wet-on-wet pastel watercolor */
+.cotton-paper-surface {
+  background-color: #faf5e6;
+  background-image:
+    url("/images/watercolor-pastel-wash.png"),
+    url("/images/texture-cotton-paper.png");
+  background-repeat: no-repeat, repeat;
+  background-size: cover, 380px 380px;
+  background-position: center, top left;
+}
+
+/* Pure crisp 600gsm cotton rag letterpress card stock (for reply cards & matted frames) */
+.cotton-card-stock {
+  background-color: #fcf8eb;
+  background-image:
+    linear-gradient(160deg, rgba(255, 253, 245, 0.55) 0%, rgba(250, 245, 230, 0.3) 100%),
+    url("/images/texture-cotton-paper.png");
+  background-repeat: no-repeat, repeat;
+  background-size: cover, 340px 340px;
+}
+
+/* Photorealistic Royal Midnight Blue (#212739) raw Khmer silk & bookcloth linen weave */
+.navy-linen-surface {
+  background-color: #212739;
+  background-image:
+    radial-gradient(ellipse 80% 62% at 50% 18%, rgba(62, 74, 112, 0.42), transparent 72%),
+    radial-gradient(ellipse 65% 50% at 15% 88%, rgba(194, 182, 214, 0.12), transparent 62%),
+    radial-gradient(ellipse 65% 50% at 88% 82%, rgba(189, 224, 244, 0.11), transparent 62%),
+    url("/images/texture-navy-silk.png");
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: cover, cover, cover, 384px 384px;
+}
+
+/* Heavier studio-lit woven Royal Navy bookcloth specifically for the physical 3D envelope */
+.envelope-navy-cloth {
+  background-color: #212739;
+  background-image:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.06) 0%, rgba(12, 16, 28, 0.24) 100%),
+    url("/images/texture-navy-silk.png");
+  background-repeat: no-repeat, repeat;
+  background-size: cover, 320px 320px;
+}
+
+/* Hot-stamped antique gold foil text tuned for crisp contrast on warm cream cotton paper */
+.text-foil-on-cream {
+  background: linear-gradient(
+    115deg,
+    #825e17 0%,
+    #c69e46 28%,
+    #9a7223 52%,
+    #d6b35f 76%,
+    #7e5a16 100%
+  );
+  background-size: 210% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilBreath 9s ease-in-out infinite;
+}
+
+/* Luminous Champagne-Cream gold foil text tuned for deep Royal Midnight Blue (#212739) silk */
+.text-foil-on-navy {
+  background: linear-gradient(
+    115deg,
+    #cfa84f 0%,
+    #fdfed2 30%,
+    #e8ca7f 56%,
+    #fdfed2 82%,
+    #be943c 100%
+  );
+  background-size: 210% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilBreath 9s ease-in-out infinite;
+}
+
+/* Authentic Khmer typography: generous vertical clearance for tall diacritics & subscripts,
+   strictly zero letter-spacing so vowel & subscript clusters stay seamlessly joined */
+.khmer-display {
+  font-family: var(--font-moul), "Moul", serif;
+  line-height: 2.02;
+  letter-spacing: 0 !important;
+  padding-top: 0.22em;
+  padding-bottom: 0.28em;
+}
+
+.khmer-body {
+  font-family: var(--font-kantumruy), "Kantumruy Pro", sans-serif;
+  line-height: 1.9;
+  letter-spacing: 0 !important;
+}
+
+/* Refined deep-navy editorial button on cream paper */
+.navy-editorial-btn {
+  background: linear-gradient(155deg, #293148 0%, #212739 58%, #181d2d 100%);
+  color: #fdfed2;
+  border: 1px solid rgba(184, 142, 55, 0.52);
+  box-shadow:
+    0 14px 32px -12px rgba(33, 39, 57, 0.48),
+    inset 0 1px 0 rgba(253, 254, 210, 0.22);
+  transition: transform 320ms cubic-bezier(0.19, 1, 0.22, 1),
+    box-shadow 320ms ease,
+    border-color 280ms ease;
+}
+
+.navy-editorial-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(226, 194, 120, 0.9);
+  box-shadow:
+    0 20px 40px -12px rgba(33, 39, 57, 0.58),
+    inset 0 1px 0 rgba(253, 254, 210, 0.35);
+}
+
+.navy-editorial-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.cream-outline-btn {
+  background: rgba(250, 245, 230, 0.78);
+  color: #212739;
+  border: 1px solid rgba(33, 39, 57, 0.28);
+  transition: transform 280ms cubic-bezier(0.19, 1, 0.22, 1),
+    border-color 260ms ease,
+    background-color 260ms ease;
+}
+
+.cream-outline-btn:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(184, 142, 55, 0.85);
+  background: rgba(253, 254, 210, 0.65);
+}
+
+.cream-on-navy-btn {
+  background: linear-gradient(135deg, #fdfed2 0%, #f1e4b8 55%, #e5cd89 100%);
+  color: #212739;
+  box-shadow:
+    0 14px 32px -10px rgba(7, 10, 19, 0.55),
+    inset 0 1px 0 rgba(255, 255, 250, 0.9);
+  transition: transform 300ms cubic-bezier(0.19, 1, 0.22, 1),
+    box-shadow 300ms ease;
+}
+
+.cream-on-navy-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -10px rgba(7, 10, 19, 0.72);
+}
+
+/* 3D Envelope unboxing perspective stage */
+.envelope-stage {
+  perspective: 1800px;
+}
+
+/* Shimmering foil glance sweep utility */
+.foil-glance {
+  position: relative;
+  overflow: hidden;
+}
+
+.foil-glance::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    108deg,
+    transparent 30%,
+    rgba(253, 254, 210, 0.28) 50%,
+    transparent 70%
+  );
+  transform: translateX(-135%);
+  animation: foilSweepSlow 6.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes foilSweepSlow {
+  0%,
+  66% {
+    transform: translateX(-135%);
+  }
+  100% {
+    transform: translateX(135%);
+  }
+}
+
+@keyframes foilBreath {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes gentleRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  75% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+@keyframes watercolorBreathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0) scale(1.05);
+  }
+}
+
+.animate-wax-ripple {
+  animation: gentleRipple 2.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-watercolor-breathe {
+  animation: watercolorBreathe 16s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-foil-on-cream,
+  .text-foil-on-navy,
+  .animate-wax-ripple,
+  .animate-watercolor-breathe,
+  .foil-glance::after {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #1b2030;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #c2b6d6, #d4af56, #bde0f4);
+  border-radius: 999px;
+}
