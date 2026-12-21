@@ -1,61 +1,33 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useScroll, useSpring } from "motion/react";
+import { motion, useScroll, useReducedMotion, useTransform } from "motion/react";
 import { INVITATION_DATA, type Language } from "@/lib/invitation-data";
+import { ScrollReveal } from "./ScrollReveal";
 import { KhmerCrestDivider } from "./KhmerOrnaments";
 
 const EASE_EDITORIAL = [0.19, 1, 0.22, 1] as const;
 
-/**
- * Act V — Scroll-Choreographed Couture Ceremony Itinerary.
- * Features a live scroll-drawn gold thread, blooming diamond milestone nodes,
- * masked sculptural time reveals, and a soft foil light gleam over the 08:02 AM auspicious hour.
- */
 export function ScheduleSection({ lang }: { lang: Language }) {
   const isKm = lang === "km";
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
-    offset: ["start 78%", "end 62%"],
+    offset: ["start 74%", "end 54%"],
   });
 
-  const silkScaleY = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
-  const numeralParts = [
-    { big: "07:30", mer: "AM" },
-    { big: "08:02", mer: "AM" },
-    { big: "11:00", mer: "AM" },
-  ];
+  const reduced = useReducedMotion();
+  const lineY = useTransform(scrollYProgress, [0, 1], ["-100%", "0%"]);
 
   return (
     <section
       id="schedule"
       className="relative scroll-mt-12 px-6 py-20 sm:py-28 overflow-hidden"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 75% 65% at 20% 45%, rgba(226,233,184,0.34) 0%, rgba(253,254,210,0.28) 46%, transparent 78%)",
-        }}
-      />
-
       <div className="relative z-10 mx-auto max-w-[740px]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.9, ease: EASE_EDITORIAL }}
-          className="text-center"
-        >
-          <p className="font-[family-name:var(--font-cinzel)] text-[10px] sm:text-[11px] tracking-[0.34em] uppercase text-[#8C661C]">
+        <ScrollReveal className="text-center">
+          <p className="font-ceremonial text-[10px] sm:text-[11px] tracking-[0.34em] uppercase text-[#8C661C]">
             Order of the Ceremony
           </p>
           <h2 className="mt-2 khmer-display text-2xl sm:text-3xl text-[#212739]">
@@ -66,37 +38,35 @@ export function ScheduleSection({ lang }: { lang: Language }) {
               ? "ថ្ងៃអាទិត្យ ទី១០ ខែមករា ឆ្នាំ២០២៧ · កម្មវិធីពេលព្រឹក"
               : "Sunday, 10 January 2027 · Morning Ceremony"}
           </p>
-          <KhmerCrestDivider tone="light" className="mt-7 mb-14" />
-        </motion.div>
+          <KhmerCrestDivider tone="light" className="mt-7 mb-8" />
+        </ScrollReveal>
 
         <div ref={trackRef} className="relative pl-7 sm:pl-12">
           <div
             aria-hidden="true"
-            className="absolute left-2 sm:left-3 top-3 bottom-3 w-px bg-[#212739]/12"
-          />
-          <motion.div
-            aria-hidden="true"
-            style={{ scaleY: silkScaleY }}
-            className="origin-top absolute left-2 sm:left-3 top-3 bottom-3 w-[1.5px] bg-gradient-to-b from-[#9E7727] via-[#C9A452] to-[#9E7727]"
-          />
+            className="absolute left-2 sm:left-3 top-3 bottom-3 w-5 -translate-x-1/2 overflow-hidden"
+          >
+            <div className="mx-auto h-full w-px bg-[#212739]/12">
+              <motion.div
+                className="relative h-full bg-[#b88e37]"
+                style={reduced ? undefined : { y: lineY }}
+              >
+                {!reduced && (
+                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 size-1.5 rounded-full bg-[#cca462] shadow-[0_0_8px_#bd9142]" />
+                )}
+              </motion.div>
+            </div>
+          </div>
 
           <ol className="divide-y divide-[#212739]/12">
-            {INVITATION_DATA.schedule.map((item, idx) => {
-              const num = numeralParts[idx];
+            {INVITATION_DATA.schedule.map((item) => {
+              const [time, period] = item.timeEn.split(" ");
               return (
-                <motion.li
+                <li
                   key={item.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.14 }}
-                  transition={{
-                    duration: 0.9,
-                    delay: idx * 0.08,
-                    ease: EASE_EDITORIAL,
-                  }}
                   className={`relative py-8 sm:py-10 ${
                     item.auspicious
-                      ? "-mx-3 px-3 sm:-mx-5 sm:px-5 bg-gradient-to-r from-[#FDFED2]/60 via-[#C2B6D6]/20 to-transparent border-y border-[#B88E37]/28 foil-glance"
+                      ? "-mx-3 px-3 sm:-mx-5 sm:px-5 bg-[#bb8d34]/[.055] border-y border-[#B88E37]/28"
                       : ""
                   }`}
                 >
@@ -108,7 +78,7 @@ export function ScheduleSection({ lang }: { lang: Language }) {
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{
                       duration: 0.6,
-                      delay: 0.12 + idx * 0.06,
+                      delay: 0.08,
                       ease: EASE_EDITORIAL,
                     }}
                     className={`absolute top-10 sm:top-12 -translate-x-1/2 ${
@@ -118,28 +88,15 @@ export function ScheduleSection({ lang }: { lang: Language }) {
                     }`}
                   />
 
-                  <div className="grid grid-cols-1 sm:grid-cols-[155px_1fr] gap-2 sm:gap-8 items-baseline">
-                    {/* Masked Sculptural Time Column */}
+                  <ScrollReveal className="grid grid-cols-1 sm:grid-cols-[155px_1fr] gap-2 sm:gap-8 items-baseline">
                     <div>
-                      <div className="overflow-hidden">
-                        <motion.div
-                          initial={{ y: "90%", opacity: 0 }}
-                          whileInView={{ y: "0%", opacity: 1 }}
-                          viewport={{ once: true, amount: 0.2 }}
-                          transition={{
-                            duration: 0.85,
-                            delay: 0.06,
-                            ease: EASE_EDITORIAL,
-                          }}
-                          className="flex items-baseline gap-1.5"
-                        >
-                          <span className="font-[family-name:var(--font-cormorant)] text-4xl sm:text-[2.75rem] font-light text-foil-on-cream leading-none">
-                            {num.big}
-                          </span>
-                          <span className="font-[family-name:var(--font-cinzel)] text-[10px] tracking-[0.2em] text-[#8C661C]">
-                            {num.mer}
-                          </span>
-                        </motion.div>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="font-serif text-4xl sm:text-[2.75rem] text-foil-on-cream leading-tight">
+                          {time}
+                        </span>
+                        <span className="font-ceremonial text-xs tracking-widest text-[#8C661C]">
+                          {period}
+                        </span>
                       </div>
                       <p className="mt-1 text-xs text-[#212739]/65 khmer-body">
                         {item.timeKm}
@@ -156,15 +113,15 @@ export function ScheduleSection({ lang }: { lang: Language }) {
                       <h3 className="khmer-body text-lg sm:text-xl font-semibold text-[#212739]">
                         {isKm ? item.titleKm : item.titleEn}
                       </h3>
-                      <p className="font-[family-name:var(--font-cormorant)] text-base sm:text-lg italic text-[#8C661C] mt-0.5">
+                      <p className={isKm ? "mt-1 font-serif text-lg italic text-[#8C661C]" : "mt-1 khmer-body text-base text-[#8C661C]"}>
                         {isKm ? item.titleEn : item.titleKm}
                       </p>
-                      <p className="mt-2.5 text-xs sm:text-sm text-[#212739]/74 khmer-body leading-relaxed">
+                      <p className="mt-2.5 text-sm sm:text-base text-[#212739]/74 khmer-body leading-relaxed">
                         {isKm ? item.subtitleKm : item.subtitleEn}
                       </p>
                     </div>
-                  </div>
-                </motion.li>
+                  </ScrollReveal>
+                </li>
               );
             })}
           </ol>

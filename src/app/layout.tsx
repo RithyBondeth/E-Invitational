@@ -1,51 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Cinzel,
-  Cormorant_Garamond,
-  Kantumruy_Pro,
-  Moul,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import "@fontsource/great-vibes/latin-400.css";
+import "@fontsource-variable/eb-garamond/wght.css";
+import "@fontsource-variable/eb-garamond/wght-italic.css";
+import "@fontsource-variable/manrope/wght.css";
+import "@fontsource/moul/khmer-400.css";
+import "@fontsource-variable/kantumruy-pro/wght.css";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
-const moul = Moul({
-  weight: "400",
-  subsets: ["khmer", "latin"],
-  variable: "--font-moul",
-  display: "swap",
-});
-
-const kantumruy = Kantumruy_Pro({
-  weight: ["300", "400", "500", "600", "700"],
-  subsets: ["khmer", "latin"],
-  variable: "--font-kantumruy",
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const cinzel = Cinzel({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-cinzel",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  weight: ["300", "400", "500", "600"],
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
 export const viewport: Viewport = {
-  themeColor: "#FAF6E9",
+  themeColor: "#111b30",
   width: "device-width",
   initialScale: 1,
 };
@@ -78,11 +42,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="km"
-      className={`${moul.variable} ${kantumruy.variable} ${cormorant.variable} ${cinzel.variable} ${jakarta.variable}`}
-    >
-      <body className="min-h-screen bg-[#FAF6E9] text-[#212739] selection:bg-[#C2B6D6]/40 selection:text-[#212739]">
+    <html lang="km">
+      <body className="min-h-screen selection:bg-[#C2B6D6]/40 selection:text-[#212739]">
         {children}
       </body>
     </html>

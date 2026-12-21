@@ -1,12 +1,7 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-} from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import {
   INVITATION_DATA,
   buildGoogleCalendarUrl,
@@ -14,6 +9,7 @@ import {
   toKhmerDigits,
   type Language,
 } from "@/lib/invitation-data";
+import { ScrollReveal } from "./ScrollReveal";
 import { KhmerCrestDivider } from "./KhmerOrnaments";
 
 const EASE_EDITORIAL = [0.19, 1, 0.22, 1] as const;
@@ -46,7 +42,7 @@ function EditorialDigit({ value }: { value: string }) {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -12, opacity: 0 }}
           transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-          className="font-[family-name:var(--font-cormorant)] text-4xl sm:text-5xl font-light tabular-nums text-[#FDFED2] leading-none"
+          className="font-serif text-4xl sm:text-5xl font-light tabular-nums text-[#FDFED2] leading-none"
         >
           {value}
         </motion.span>
@@ -55,29 +51,30 @@ function EditorialDigit({ value }: { value: string }) {
   );
 }
 
-/**
- * Act IV — Royal Navy Linen Velvet Interlude with live pointer-reactive champagne sheen,
- * expanding gold horizon lines, slot-rolling digits, and radiating ripples on Sunday 10.
- */
 export function CountdownAndCalendar({ lang }: { lang: Language }) {
   const isKm = lang === "km";
+  const section = useRef<HTMLElement>(null);
+  const eventDay = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: section,
+    offset: ["start end", "start 0.5"],
+  });
+  const clipPath = useTransform(scrollYProgress, [0, 1], [
+    "inset(0% 15% round 20vw 20vw 0vw 0vw)",
+    "inset(0% 0% round 0vw 0vw 0vw 0vw)",
+  ], { ease: (t) => 1 - (1 - t) ** 2 });
+  const { scrollYProgress: dateRing } = useScroll({
+    target: eventDay,
+    offset: ["center 94%", "center 65%"],
+  });
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
-
-  const glowX = useMotionValue(50);
-  const glowY = useMotionValue(35);
-  const velvetGlow = useMotionTemplate`radial-gradient(circle 340px at ${glowX}% ${glowY}%, rgba(253, 254, 210, 0.085), transparent 72%)`;
 
   useEffect(() => {
     setTimeLeft(calculateTimeLeft());
     const id = window.setInterval(() => setTimeLeft(calculateTimeLeft()), 1000);
     return () => window.clearInterval(id);
   }, []);
-
-  const handleMove = (e: MouseEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    glowX.set(((e.clientX - rect.left) / rect.width) * 100);
-    glowY.set(((e.clientY - rect.top) / rect.height) * 100);
-  };
 
   const handleDownloadIcs = () => {
     const content = buildIcsContent();
@@ -98,28 +95,24 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
       value: timeLeft ? String(timeLeft.days).padStart(2, "0") : "--",
       labelKm: "ថ្ងៃ",
       labelEn: "Days",
-      tint: "#C2B6D6",
     },
     {
       key: "hours",
       value: timeLeft ? String(timeLeft.hours).padStart(2, "0") : "--",
       labelKm: "ម៉ោង",
       labelEn: "Hours",
-      tint: "#FDFED2",
     },
     {
       key: "minutes",
       value: timeLeft ? String(timeLeft.minutes).padStart(2, "0") : "--",
       labelKm: "នាទី",
       labelEn: "Minutes",
-      tint: "#BDE0F4",
     },
     {
       key: "seconds",
       value: timeLeft ? String(timeLeft.seconds).padStart(2, "0") : "--",
       labelKm: "វិនាទី",
       labelEn: "Seconds",
-      tint: "#E2E9B8",
     },
   ];
 
@@ -165,57 +158,28 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
   ];
 
   return (
-    <section
+    <motion.section
       id="save-the-date"
-      onMouseMove={handleMove}
-      className="relative scroll-mt-12 navy-linen-surface text-[#FDFED2] px-6 py-20 sm:py-28 border-y border-[#E2C278]/35 overflow-hidden"
+      ref={section}
+      style={reduced ? undefined : { clipPath }}
+      className="relative scroll-mt-12 night-calendar text-[#FDFED2] px-6 py-20 sm:py-28 border-y border-[#E2C278]/35 overflow-hidden"
     >
-      {/* Pointer-reactive warm champagne silk spotlight on woven navy linen */}
-      <motion.div
-        aria-hidden="true"
-        style={{ background: velvetGlow }}
-        className="pointer-events-none absolute inset-0"
-      />
-
-      {/* Expanding top & bottom horizon hairlines */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 1.15, ease: EASE_EDITORIAL }}
-        className="pointer-events-none origin-center absolute inset-x-0 top-2.5 h-px bg-[#FDFED2]/16"
-      />
-      <motion.div
-        aria-hidden="true"
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 1.15, ease: EASE_EDITORIAL }}
-        className="pointer-events-none origin-center absolute inset-x-0 bottom-2.5 h-px bg-[#FDFED2]/16"
-      />
-
+      <div className="silk" aria-hidden="true" />
       <div className="relative z-10 mx-auto max-w-[780px] text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.9, ease: EASE_EDITORIAL }}
-        >
-          <p className="font-[family-name:var(--font-cinzel)] text-[10px] sm:text-[11px] tracking-[0.36em] uppercase text-[#E2C278]">
+        <ScrollReveal>
+          <p className="font-ceremonial text-[10px] sm:text-[11px] tracking-[0.36em] uppercase text-[#E2C278]">
             Save The Date
           </p>
           <h2 className="mt-2 khmer-display text-2xl sm:text-3xl text-foil-on-navy">
             {isKm ? "រាប់ថយក្រោយដល់ថ្ងៃសិរីមង្គល" : "Counting Down to Our Day"}
           </h2>
-          <p className="mt-1 text-sm sm:text-base text-[#BDE0F4]/90 khmer-body">
+          <p className="mt-1 text-sm sm:text-base text-[#fff6e4]/90 khmer-body">
             {isKm
               ? INVITATION_DATA.eventDate.fullKm
               : INVITATION_DATA.eventDate.fullEn}
           </p>
-        </motion.div>
+        </ScrollReveal>
 
-        {/* Staggered Unboxed Editorial Countdown Strip */}
         <div className="mt-10 grid grid-cols-4 divide-x divide-[#E2C278]/25 border-y border-[#E2C278]/25 py-6 sm:py-8">
           {units.map((u, idx) => (
             <motion.div
@@ -231,9 +195,9 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
                 className={`mt-2 text-[11px] sm:text-xs ${
                   isKm
                     ? "khmer-body"
-                    : "font-[family-name:var(--font-cinzel)] tracking-[0.22em] uppercase"
+                    : "font-ceremonial tracking-[0.22em] uppercase"
                 }`}
-                style={{ color: u.tint }}
+                style={{ color: "var(--champagne)" }}
               >
                 {isKm ? u.labelKm : u.labelEn}
               </span>
@@ -243,24 +207,17 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
 
         <KhmerCrestDivider tone="dark" className="my-10" />
 
-        {/* Heirloom January 2027 Calendar with Radiating Golden Halo on Day 10 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.9, ease: EASE_EDITORIAL }}
-          className="mx-auto max-w-[360px]"
-        >
+        <ScrollReveal from="paper" className="mx-auto max-w-[360px]">
           <div className="flex items-baseline justify-between pb-3 mb-4 border-b border-[#E2C278]/25">
             <span className="khmer-body text-sm sm:text-base text-[#FDFED2]">
               {isKm ? "ខែមករា ឆ្នាំ២០២៧" : "January 2027"}
             </span>
-            <span className="font-[family-name:var(--font-cinzel)] text-[10px] tracking-[0.28em] uppercase text-[#C2B6D6]">
+            <span className="font-ceremonial text-[10px] tracking-[0.28em] uppercase text-[#ebd2a2]">
               10 · 01 · 2027
             </span>
           </div>
 
-          <div className="grid grid-cols-7 gap-1 text-[11px] text-[#E2C278]/85 mb-2">
+          <div className="grid grid-cols-7 gap-1 text-sm text-[#E2C278] mb-2">
             {(isKm ? weekdaysKm : weekdaysEn).map((d, i) => (
               <div key={i} className="py-1 khmer-body">
                 {d}
@@ -268,30 +225,35 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-y-1.5 text-xs sm:text-sm">
+          <div className="grid grid-cols-7 gap-y-1.5 text-sm sm:text-base">
             {jan2027Days.map((day, idx) => {
               if (day === null) return <div key={`empty-${idx}`} />;
               const isTarget = day === 10;
               return (
                 <div
                   key={day}
+                  ref={isTarget ? eventDay : undefined}
                   className={`relative h-9 w-9 mx-auto flex items-center justify-center rounded-full tabular-nums ${
                     isTarget
-                      ? "bg-[#FDFED2] text-[#212739] font-bold shadow-[0_0_24px_rgba(253,254,210,0.62)]"
-                      : "text-[#FDFED2]/72"
+                      ? "bg-[#ebd2a2] text-[#111b30] font-bold"
+                      : "text-[#fff6e4]/90"
                   }`}
                 >
                   {isTarget && (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="absolute -inset-1.5 rounded-full border border-[#E2C278]/85"
+                    <svg
+                      viewBox="0 0 56 56"
+                      className="absolute -inset-2.5 size-14"
+                      aria-hidden="true"
+                    >
+                      <motion.path
+                        d="M41 9C29 -1 3 10 4 31C5 59 50 53 51 26C52 2 18 3 9 19"
+                        fill="none"
+                        stroke="var(--champagne)"
+                        strokeWidth="1.3"
+                        strokeLinecap="round"
+                        style={reduced ? undefined : { pathLength: dateRing }}
                       />
-                      <span
-                        aria-hidden="true"
-                        className="absolute -inset-2 rounded-full border border-[#FDFED2]/60 animate-wax-ripple"
-                      />
-                    </>
+                    </svg>
                   )}
                   <span className="relative z-10 khmer-body">
                     {isKm ? toKhmerDigits(day) : day}
@@ -300,16 +262,9 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
               );
             })}
           </div>
-        </motion.div>
+        </ScrollReveal>
 
-        {/* Refined Save-the-Date Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.85, delay: 0.1, ease: EASE_EDITORIAL }}
-          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5"
-        >
+        <ScrollReveal className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5">
           <a
             href={buildGoogleCalendarUrl()}
             target="_blank"
@@ -320,7 +275,7 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
               className={
                 isKm
                   ? "khmer-body"
-                  : "font-[family-name:var(--font-cinzel)] tracking-[0.18em] uppercase"
+                  : "font-ceremonial tracking-[0.1em] uppercase"
               }
             >
               {isKm ? "រក្សាទុកក្នុង Google Calendar" : "Add to Google Calendar"}
@@ -336,14 +291,14 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
               className={
                 isKm
                   ? "khmer-body"
-                  : "font-[family-name:var(--font-cinzel)] tracking-[0.18em] uppercase"
+                  : "font-ceremonial tracking-[0.1em] uppercase"
               }
             >
               {isKm ? "ទាញយកប្រតិទិន (.ics)" : "Apple / Outlook (.ics)"}
             </span>
           </button>
-        </motion.div>
+        </ScrollReveal>
       </div>
-    </section>
+    </motion.section>
   );
 }

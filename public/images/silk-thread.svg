@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="660" viewBox="0 0 680 660" fill="none">
+  <defs>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="23" y1="550" x2="514" y2="0">
+      <stop stop-color="#b99b69" stop-opacity=".08"/>
+      <stop offset=".32" stop-color="#dfc68c" stop-opacity=".46"/>
+      <stop offset=".51" stop-color="#ffe3ae" stop-opacity=".65"/>
+      <stop offset=".72" stop-color="#d1ae70" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ddc496" stop-opacity=".06"/>
+    </linearGradient>
+    <linearGradient id="silk" gradientUnits="userSpaceOnUse" x1="65" y1="124" x2="226" y2="310">
+      <stop stop-color="#8a9cbb" stop-opacity="0"/>
+      <stop offset="1" stop-color="#889ec1" stop-opacity=".1"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff3d9"/>
+      <stop offset=".15" stop-color="#ffdeb3" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#ce9c5a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M-10 560C187 292 116 98 483 -10H-10Z" fill="url(#silk)"/>
+  <path d="M-10 486C239 301 162 127 584 -10H-10Z" fill="url(#silk)" opacity=".48"/>
+  <g stroke="url(#gold)">
+    <path d="M-10 562C187 294 116 100 483 -10"/>
+    <path d="M-10 486C239 301 162 127 584 -10" opacity=".65"/>
+    <path d="M-10 503C253 306 170 134 601 -10" opacity=".35"/>
+  </g>
+  <circle cx="133.2" cy="298" r="9" fill="url(#light)" opacity=".78"/>
+  <circle cx="133.2" cy="298" r="1.9" fill="#f3dcb1"/>
+</svg>

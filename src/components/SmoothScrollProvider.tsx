@@ -1,40 +1,40 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type MouseEvent } from "react";
 import Lenis from "lenis";
 
-interface SmoothScrollProviderProps {
-  enabled: boolean;
+// Handle the link once. Otherwise the browser jumps to the fragment before
+// the first animation frame, then snaps back to the top of the letter.
+export function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const { hash } = event.currentTarget;
+  const target = document.getElementById(hash.slice(1));
+  const lenis = Lenis.get(document.documentElement);
+  if (!target || !lenis || lenis.prefersReducedMotion) return;
+
+  event.preventDefault();
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  lenis.scrollTo(target, {
+    duration: 1.25,
+    easing: (t) => (1 - Math.cos(Math.PI * t)) / 2,
+    onComplete: () => target.focus({ preventScroll: true }),
+  });
 }
 
-/**
- * Velvety inertial smooth scrolling powered by Lenis.
- * Automatically disabled under prefers-reduced-motion or while the envelope cover is closed,
- * and preserves native touch momentum on mobile devices.
- */
-export function SmoothScrollProvider({ enabled }: SmoothScrollProviderProps) {
+export function SmoothScrollProvider({ enabled }: { enabled: boolean }) {
   useEffect(() => {
     if (!enabled) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // Keep platform touch inertia. Only the link to the next page uses a
+    // timed curve so the wheel always responds to a change of direction.
     const lenis = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.2,
+      autoRaf: true,
+      lerp: 0.105,
+      syncTouch: false,
+      respectReducedMotion: true,
     });
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
-    };
-    rafId = window.requestAnimationFrame(raf);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      lenis.destroy();
-    };
+    return () => lenis.destroy();
   }, [enabled]);
 
   return null;

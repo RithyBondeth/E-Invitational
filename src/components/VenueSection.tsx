@@ -1,16 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 import { INVITATION_DATA, type Language } from "@/lib/invitation-data";
+import { ScrollReveal } from "./ScrollReveal";
 import { KhmerCrestDivider } from "./KhmerOrnaments";
 
-const EASE_EDITORIAL = [0.19, 1, 0.22, 1] as const;
-
-/**
- * Act VI — Siem Reap Ceremony Venue & Fine-Art Curtain-Revealed Google Map.
- */
 export function VenueSection({ lang }: { lang: Language }) {
   const isKm = lang === "km";
   const [copied, setCopied] = useState(false);
@@ -32,23 +27,9 @@ export function VenueSection({ lang }: { lang: Language }) {
       id="venue"
       className="relative scroll-mt-12 px-6 py-20 sm:py-28 overflow-hidden border-t border-[#212739]/8"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 75% 65% at 80% 35%, rgba(189,224,244,0.38) 0%, rgba(253,254,210,0.22) 52%, transparent 80%)",
-        }}
-      />
-
       <div className="relative z-10 mx-auto max-w-[760px] text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.9, ease: EASE_EDITORIAL }}
-        >
-          <p className="font-[family-name:var(--font-cinzel)] text-[10px] sm:text-[11px] tracking-[0.34em] uppercase text-[#8C661C]">
+        <ScrollReveal>
+          <p className="font-ceremonial text-[10px] sm:text-[11px] tracking-[0.34em] uppercase text-[#8C661C]">
             Siem Reap · Kingdom of Cambodia
           </p>
           <h2 className="mt-2 khmer-display text-2xl sm:text-3xl text-[#212739]">
@@ -79,18 +60,11 @@ export function VenueSection({ lang }: { lang: Language }) {
               )}
             </button>
           </div>
-        </motion.div>
+        </ScrollReveal>
 
         <KhmerCrestDivider tone="light" className="my-8" />
 
-        {/* Gallery-Matted Map with Fine-Art Curtain Unveil */}
-        <motion.div
-          initial={{ opacity: 0, clipPath: "inset(10% 0% 10% 0%)", scale: 0.98 }}
-          whileInView={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)", scale: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 1.05, ease: EASE_EDITORIAL }}
-          className="cotton-card-stock p-2.5 sm:p-3.5 border border-[#B88E37]/42 shadow-[0_26px_65px_-28px_rgba(33,39,57,0.32)]"
-        >
+        <ScrollReveal from="paper" className="cotton-card-stock p-2.5 sm:p-3.5 border border-[#B88E37]/42 shadow-[0_26px_65px_-28px_rgba(33,39,57,0.32)]">
           <div className="overflow-hidden border border-[#212739]/12 bg-[#ECE7D8]">
             <iframe
               title="Engagement Ceremony Location in Siem Reap, Cambodia"
@@ -100,15 +74,9 @@ export function VenueSection({ lang }: { lang: Language }) {
               className="h-[300px] sm:h-[370px] w-full border-0"
             />
           </div>
-        </motion.div>
+        </ScrollReveal>
 
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8, delay: 0.12, ease: EASE_EDITORIAL }}
-          className="mt-8 flex justify-center"
-        >
+        <ScrollReveal className="mt-8 flex justify-center">
           <a
             href={INVITATION_DATA.venue.googleMapsUrl}
             target="_blank"
@@ -119,13 +87,13 @@ export function VenueSection({ lang }: { lang: Language }) {
               className={
                 isKm
                   ? "khmer-body"
-                  : "font-[family-name:var(--font-cinzel)] tracking-[0.2em] uppercase"
+                  : "font-ceremonial tracking-[0.2em] uppercase"
               }
             >
               {isKm ? "បើកផែនទី Google Maps" : "Open in Google Maps"}
             </span>
           </a>
-        </motion.div>
+        </ScrollReveal>
       </div>
     </section>
   );

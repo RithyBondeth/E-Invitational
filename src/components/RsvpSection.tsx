@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Language } from "@/lib/invitation-data";
+import { ScrollReveal } from "./ScrollReveal";
 import { KhmerCrestDivider } from "./KhmerOrnaments";
 
 const EASE_EDITORIAL = [0.19, 1, 0.22, 1] as const;
@@ -118,22 +119,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
       id="rsvp"
       className="relative scroll-mt-12 px-4 sm:px-6 py-20 sm:py-28 overflow-hidden border-t border-[#212739]/8"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 75% 65% at 50% 45%, rgba(194,182,214,0.26) 0%, rgba(253,254,210,0.34) 50%, transparent 80%)",
-        }}
-      />
-
-      <motion.div
-        initial={{ opacity: 0, y: 26 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.08 }}
-        transition={{ duration: 0.95, ease: EASE_EDITORIAL }}
-        className="relative z-10 mx-auto max-w-[680px]"
-      >
+      <ScrollReveal from="paper" className="relative z-10 mx-auto max-w-[680px]">
         <div className="relative cotton-card-stock border border-[#B88E37]/45 px-7 py-12 sm:px-14 sm:py-16 shadow-[0_28px_75px_-34px_rgba(33,39,57,0.32)] overflow-hidden">
           <div
             aria-hidden="true"
@@ -141,8 +127,8 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
           />
 
           <div className="relative z-10 text-center">
-            <p className="font-[family-name:var(--font-cinzel)] text-[10px] sm:text-[11px] tracking-[0.34em] uppercase text-[#8C661C]">
-              Répondez S&apos;il Vous Plaît
+            <p className="font-ceremonial text-[10px] sm:text-[11px] tracking-[0.34em] uppercase text-[#8C661C]">
+              RSVP
             </p>
             <h2 className="mt-2 khmer-display text-2xl sm:text-3xl text-[#212739]">
               {isKm ? "បញ្ជាក់ការចូលរួម និងជូនពរជ័យ" : "Attendance & Wishes"}
@@ -186,7 +172,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
                     ))}
                   </div>
 
-                  <p className="font-[family-name:var(--font-cinzel)] text-[11px] tracking-[0.3em] uppercase text-[#8C661C]">
+                  <p className="font-ceremonial text-[11px] tracking-[0.3em] uppercase text-[#8C661C]">
                     Recorded With Gratitude
                   </p>
                   <h3 className="khmer-display text-xl sm:text-2xl text-[#212739]">
@@ -220,7 +206,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
                       className={`block text-xs text-[#8C661C] mb-1.5 ${
                         isKm
                           ? "khmer-body font-medium"
-                          : "font-[family-name:var(--font-cinzel)] tracking-[0.2em] uppercase"
+                          : "font-ceremonial tracking-[0.2em] uppercase"
                       }`}
                     >
                       {isKm ? "ឈ្មោះភ្ញៀវកិត្តិយស *" : "Honored Guest Name *"}
@@ -245,7 +231,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
                       className={`block text-xs text-[#8C661C] mb-2.5 ${
                         isKm
                           ? "khmer-body font-medium"
-                          : "font-[family-name:var(--font-cinzel)] tracking-[0.2em] uppercase"
+                          : "font-ceremonial tracking-[0.2em] uppercase"
                       }`}
                     >
                       {isKm ? "ការចូលរួម" : "Attendance"}
@@ -298,7 +284,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
                         className={`block text-xs text-[#8C661C] mb-2.5 ${
                           isKm
                             ? "khmer-body font-medium"
-                            : "font-[family-name:var(--font-cinzel)] tracking-[0.2em] uppercase"
+                            : "font-ceremonial tracking-[0.2em] uppercase"
                         }`}
                       >
                         {isKm ? "ចំនួនភ្ញៀវចូលរួម" : "Number of Guests"}
@@ -338,7 +324,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
                       className={`block text-xs text-[#8C661C] mb-1.5 ${
                         isKm
                           ? "khmer-body font-medium"
-                          : "font-[family-name:var(--font-cinzel)] tracking-[0.2em] uppercase"
+                          : "font-ceremonial tracking-[0.2em] uppercase"
                       }`}
                     >
                       {isKm ? "ពាក្យជូនពរដល់គូភ្ជាប់ពាក្យ" : "Heartfelt Wishes"}
@@ -372,7 +358,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
                         className={
                           isKm
                             ? "khmer-body"
-                            : "font-[family-name:var(--font-cinzel)] tracking-[0.2em] uppercase"
+                            : "font-ceremonial tracking-[0.2em] uppercase"
                         }
                       >
                         {submitting
@@ -398,13 +384,13 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
               className={`text-center text-xs text-[#8C661C] mb-6 ${
                 isKm
                   ? "khmer-body font-medium"
-                  : "font-[family-name:var(--font-cinzel)] tracking-[0.26em] uppercase"
+                  : "font-ceremonial tracking-[0.26em] uppercase"
               }`}
             >
               {isKm ? "ពាក្យជូនពរពីភ្ញៀវកិត្តិយស" : "Notes & Blessings"}
             </p>
 
-            <div className="divide-y divide-[#212739]/12 max-h-[340px] overflow-y-auto">
+            <div className="divide-y divide-[#212739]/12 max-h-[340px] overflow-y-auto" data-lenis-prevent>
               {entries.map((item) => (
                 <motion.div
                   key={item.id}
@@ -429,7 +415,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
                     </span>
                   </div>
                   {item.message && (
-                    <p className="mt-2 font-[family-name:var(--font-cormorant)] text-base sm:text-lg italic text-[#212739]/80 leading-relaxed khmer-body">
+                    <p className="mt-2 font-serif text-base sm:text-lg italic text-[#212739]/80 leading-relaxed">
                       &ldquo;{item.message}&rdquo;
                     </p>
                   )}
@@ -438,7 +424,7 @@ export function RsvpSection({ lang, defaultGuestName }: RsvpSectionProps) {
             </div>
           </div>
         )}
-      </motion.div>
+      </ScrollReveal>
     </section>
   );
 }
