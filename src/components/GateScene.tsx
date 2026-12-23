@@ -8,102 +8,144 @@ import { Petals, type PetalsHandle } from "./Petals";
 import { paintWords, Words } from "./Words";
 import "./scenes.css";
 
+interface GateNodes {
+  heroScene: HTMLElement;
+  letter: HTMLElement;
+  doors: HTMLElement[];
+  seal: HTMLElement;
+  glow: HTMLElement;
+  room: HTMLElement;
+  arches: HTMLElement[];
+  mandala: HTMLElement;
+  card: HTMLElement;
+  welcomeArch: HTMLElement;
+  welcomeLotus: HTMLElement;
+  welcomeFrame: HTMLElement;
+  flowers: HTMLElement[];
+}
+
 /**
  * Two carved doors close over the letter, the seal on them breaks, and they
  * swing open on the families' welcome.
  */
 export function GateScene({ lang, hidden }: { lang: Language; hidden: boolean }) {
   const track = useRef<HTMLElement>(null);
+  const nodes = useRef<GateNodes | null>(null);
   const petals = useRef<PetalsHandle>(null);
   const showered = useRef(false);
   const pinned = usePinned();
   const isKm = lang === "km";
 
-  // Hold the letter in place behind the doors. A letter taller than the
-  // screen is held by its foot, so it can be read to the end first.
+  // Cache every animated node once so scrolling performs zero DOM queries.
   useLayoutEffect(() => {
-    const scene = track.current?.previousElementSibling as HTMLElement | null;
-    const letter = scene?.querySelector<HTMLElement>(".letter");
-    if (!scene || !letter || !pinned) return;
-    const hold = () => { scene.style.top = Math.min(0, innerHeight - scene.offsetHeight) + "px"; };
+    const root = track.current;
+    const heroScene = root?.previousElementSibling as HTMLElement | null;
+    const letter = heroScene?.querySelector<HTMLElement>(".letter") ?? null;
+    if (!root || !heroScene || !letter) return;
+
+    nodes.current = {
+      heroScene,
+      letter,
+      doors: [...root.querySelectorAll<HTMLElement>(".door")],
+      seal: root.querySelector<HTMLElement>(".gate-seal")!,
+      glow: root.querySelector<HTMLElement>(".gate-light")!,
+      room: root.querySelector<HTMLElement>(".gate-room")!,
+      arches: [...root.querySelectorAll<HTMLElement>(".gate-arch")],
+      mandala: root.querySelector<HTMLElement>(".mandala")!,
+      card: root.querySelector<HTMLElement>(".welcome-card")!,
+      welcomeArch: root.querySelector<HTMLElement>(".welcome-arch")!,
+      welcomeLotus: root.querySelector<HTMLElement>(".welcome-lotus")!,
+      welcomeFrame: root.querySelector<HTMLElement>(".welcome-frame")!,
+      flowers: [...root.querySelectorAll<HTMLElement>(".welcome-flowers .chan")],
+    };
+
+    if (!pinned) return;
+    const hold = () => {
+      heroScene.style.top = Math.min(0, innerHeight - heroScene.offsetHeight) + "px";
+    };
     const size = new ResizeObserver(hold);
-    size.observe(scene);
-    addEventListener("resize", hold);
-    scene.style.position = "sticky";
+    size.observe(heroScene);
+    addEventListener("resize", hold, { passive: true });
+    heroScene.style.position = "sticky";
     return () => {
       size.disconnect();
       removeEventListener("resize", hold);
-      scene.style.position = scene.style.top = "";
+      heroScene.style.position = heroScene.style.top = "";
       letter.style.transform = letter.style.opacity = "";
-      setAsleep(scene, false);
+      setAsleep(heroScene, false);
     };
   }, [pinned]);
 
-  useScene(track, "pin", pinned, (p, root) => {
-    const find = (name: string) => root.querySelector<HTMLElement>(name)!;
-    const letter = root.previousElementSibling!.querySelector<HTMLElement>(".letter")!;
+  useScene(track, "pin", pinned, (p) => {
+    const n = nodes.current;
+    if (!n) return;
+
+    // Pause the letter's WebGL/butterfly/petal loops as soon as the doors begin closing
+    // so the 3D recession and door swing get 100% of the GPU budget.
+    setAsleep(n.heroScene, p > 0.03);
 
     const away = easeInOut(part(p, 0.02, 0.3));
-    letter.style.transform = away
+    n.letter.style.transform = away
       ? `perspective(1300px) translate3d(0, ${-away * 9}vh, ${-away * 1150}px) rotateX(${away * 34}deg) rotateZ(${away * -7}deg)`
       : "";
-    letter.style.opacity = String(1 - part(p, 0.24, 0.31));
+    n.letter.style.opacity = String(1 - part(p, 0.24, 0.31));
 
     const close = easeInOut(part(p, 0.06, 0.32));
     const thud = Math.sin(part(p, 0.32, 0.37) * Math.PI) * 1.2;
     const open = easeInOut(part(p, 0.5, 0.82));
-    const doors = root.querySelectorAll<HTMLElement>(".door");
-    doors.forEach((door, i) => {
+    for (let i = 0; i < n.doors.length; i++) {
+      const door = n.doors[i];
       const side = i ? 1 : -1;
       door.style.transform =
-        `translateX(${side * ((1 - close) * 104 + thud)}%) rotateY(${side * open * 114}deg)`;
+        `translate3d(${side * ((1 - close) * 104 + thud)}%, 0, 0) rotateY(${side * open * 114}deg)`;
       door.style.setProperty("--shade", String(open * 0.75));
       door.style.visibility = open < 1 && close > 0 ? "visible" : "hidden";
-    });
+    }
 
     const land = part(p, 0.29, 0.38);
     const crack = part(p, 0.44, 0.56);
-    const seal = find(".gate-seal");
-    seal.style.opacity = String(Math.min(part(p, 0.29, 0.32), 1 - part(crack, 0.7, 1)));
-    seal.style.transform =
-      `translateY(${crack ** 2 * 46}vh) scale(${mix(3.2, 1, easeOut(land))}) rotate(${mix(-50, 0, easeOut(land)) + crack * 130}deg)`;
+    n.seal.style.opacity = String(Math.min(part(p, 0.29, 0.32), 1 - part(crack, 0.7, 1)));
+    n.seal.style.transform =
+      `translate3d(0, ${crack ** 2 * 46}vh, 0) scale(${mix(3.2, 1, easeOut(land))}) rotate(${mix(-50, 0, easeOut(land)) + crack * 130}deg)`;
 
     const light = part(p, 0.38, 0.52);
-    const glow = find(".gate-light");
-    glow.style.opacity = String(light * (1 - part(p, 0.62, 0.8)));
-    glow.style.transform = `scaleX(${mix(0.02, 1, light ** 2) + open * 5})`;
+    n.glow.style.opacity = String(light * (1 - part(p, 0.62, 0.8)));
+    n.glow.style.transform = `scaleX(${mix(0.02, 1, light ** 2) + open * 5})`;
 
     // Until the doors have shut, the room would cover the letter.
-    find(".gate-room").style.visibility = close === 1 ? "visible" : "hidden";
-    setAsleep(root.previousElementSibling!, close === 1);
+    n.room.style.visibility = close === 1 ? "visible" : "hidden";
 
     // Walk forward through two arches to the framed welcome.
     const walk = easeOut(part(p, 0.48, 0.92));
-    root.querySelectorAll<HTMLElement>(".gate-arch").forEach((arch, i) => {
-      const near = [2.9, 1.9][i];
+    for (let i = 0; i < n.arches.length; i++) {
+      const near = i === 0 ? 2.9 : 1.9;
       const scale = mix(near * 0.42, near, walk);
-      arch.style.transform = `scale(${scale})`;
-      arch.style.opacity = String(1 - part(scale, 1.12, 1.75));
-    });
-    find(".mandala").style.transform = `scale(${mix(0.45, 1, walk)}) rotate(${(1 - walk) * -70}deg)`;
-    find(".mandala").style.opacity = String(part(p, 0.5, 0.68));
+      n.arches[i].style.transform = `scale(${scale})`;
+      n.arches[i].style.opacity = String(1 - part(scale, 1.12, 1.75));
+    }
+    n.mandala.style.transform = `scale(${mix(0.45, 1, walk)}) rotate(${(1 - walk) * -70}deg)`;
+    n.mandala.style.opacity = String(part(p, 0.5, 0.68));
 
     const arrive = part(p, 0.54, 0.86);
-    const card = find(".welcome-card");
-    card.style.opacity = String(part(p, 0.54, 0.64));
-    card.style.transform = `perspective(1400px) translateY(${(1 - easeOut(arrive)) * 12}vh) rotateX(${(1 - easeOut(arrive)) * -28}deg) scale(${mix(0.7, 1, easeBack(arrive))})`;
+    n.card.style.opacity = String(part(p, 0.54, 0.64));
+    n.card.style.transform =
+      `perspective(1400px) translate3d(0, ${(1 - easeOut(arrive)) * 12}vh, 0) rotateX(${(1 - easeOut(arrive)) * -28}deg) scale(${mix(0.7, 1, easeBack(arrive))})`;
     const dress = easeOut(part(p, 0.64, 0.9));
-    find(".welcome-arch").style.transform = `translateY(${(1 - dress) * -34}%)`;
-    find(".welcome-lotus").style.transform = `translateY(${(1 - dress) * 60}%)`;
-    find(".welcome-arch").style.opacity = find(".welcome-lotus").style.opacity = String(dress);
-    find(".welcome-frame").style.clipPath = `inset(${(1 - easeInOut(part(p, 0.6, 0.88))) * 50}% 0)`;
-    paintWords(card, part(p, 0.68, 0.97));
-    root.querySelectorAll<HTMLElement>(".welcome-flowers .chan").forEach((flower, i) => {
-      const t = easeBack(part(p, 0.7 + Math.abs(i - 1) * 0.05, 0.86 + Math.abs(i - 1) * 0.05));
-      flower.style.transform = `rotate(${(1 - t) * 160}deg) scale(${Math.max(0, t)})`;
-    });
+    n.welcomeArch.style.transform = `translate3d(0, ${(1 - dress) * -34}%, 0)`;
+    n.welcomeLotus.style.transform = `translate3d(0, ${(1 - dress) * 60}%, 0)`;
+    n.welcomeArch.style.opacity = n.welcomeLotus.style.opacity = String(dress);
+    const frameProgress = easeInOut(part(p, 0.6, 0.88));
+    n.welcomeFrame.style.transform = `scaleY(${frameProgress})`;
+    n.welcomeFrame.style.opacity = String(frameProgress);
 
-    if (p > 0.6 && !showered.current) petals.current?.burst(innerWidth / 2, innerHeight * 0.46, 34, 50);
+    paintWords(n.card, part(p, 0.68, 0.97));
+    for (let i = 0; i < n.flowers.length; i++) {
+      const offset = Math.abs(i - 1) * 0.05;
+      const t = easeBack(part(p, 0.7 + offset, 0.86 + offset));
+      n.flowers[i].style.transform = `rotate(${(1 - t) * 160}deg) scale(${Math.max(0, t)})`;
+    }
+
+    if (p > 0.6 && !showered.current) petals.current?.burst(innerWidth / 2, innerHeight * 0.46, 26, 36);
     showered.current = p > 0.6;
   }, lang);
 

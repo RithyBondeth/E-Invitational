@@ -33,7 +33,7 @@ function noise(x: number, y: number) {
     + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
 }
 
-const FLOWER_SIZE = 168;
+const FLOWER_SIZE = 96;
 const QUARTER = Math.PI / 2;
 
 /**
@@ -150,10 +150,9 @@ const HINDWING = "M6 152C62 148 136 146 172 160C190 172 188 196 172 214C166 222 
 
 /** One right-hand wing pair. The hinge is on the left edge of the canvas. */
 export function paintWings(canvas: HTMLCanvasElement, colours: WingColours) {
-  canvas.width = 456;
-  canvas.height = 536;
+  canvas.width = 228;
+  canvas.height = 268;
   const c = canvas.getContext("2d")!;
-  c.scale(2, 2);
   const roll = random(7);
 
   const wing = (outline: string, tip: [number, number], fore: boolean) => {
@@ -170,7 +169,7 @@ export function paintWings(canvas: HTMLCanvasElement, colours: WingColours) {
     c.fillRect(0, 0, 230, 268);
 
     // Overlapping scales give the wing its powdery surface.
-    for (let i = 0; i < 3600; i++) {
+    for (let i = 0; i < 1600; i++) {
       const x = roll() * 228, y = fore ? roll() * 160 : 140 + roll() * 122;
       const angle = Math.atan2(y - 154, x - 8);
       c.strokeStyle = roll() < 0.55 ? "#ffffff" : colours.deep;
@@ -271,10 +270,9 @@ export function paintWings(canvas: HTMLCanvasElement, colours: WingColours) {
 
 /** Furred thorax, ringed abdomen and clubbed antennae. */
 export function paintBody(canvas: HTMLCanvasElement) {
-  canvas.width = 160;
-  canvas.height = 536;
+  canvas.width = 80;
+  canvas.height = 268;
   const c = canvas.getContext("2d")!;
-  c.scale(2, 2);
   const roll = random(21);
   c.lineCap = "round";
   c.strokeStyle = "#3a2a1c";

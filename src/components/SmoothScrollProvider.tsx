@@ -9,14 +9,15 @@ export function scrollToSection(event: MouseEvent<HTMLAnchorElement>) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const { hash } = event.currentTarget;
   const target = document.getElementById(hash.slice(1));
+  if (!target) return;
+
   const lenis = Lenis.get(document.documentElement);
-  if (!target || !lenis || lenis.prefersReducedMotion) return;
+  if (!lenis || lenis.prefersReducedMotion) return;
 
   event.preventDefault();
   if (location.hash !== hash) history.pushState(null, "", hash);
   lenis.scrollTo(target, {
-    // Long journeys play the scenes on the way, so give them time.
-    duration: Math.min(5, Math.max(1.25, Math.abs(target.getBoundingClientRect().top) / 520)),
+    duration: Math.min(3.4, Math.max(1.1, Math.abs(target.getBoundingClientRect().top) / 620)),
     easing: (t) => (1 - Math.cos(Math.PI * t)) / 2,
     onComplete: () => target.focus({ preventScroll: true }),
   });
@@ -26,11 +27,12 @@ export function SmoothScrollProvider({ enabled }: { enabled: boolean }) {
   useEffect(() => {
     if (!enabled) return;
 
-    // Keep platform touch inertia. Only the link to the next page uses a
-    // timed curve so the wheel always responds to a change of direction.
+    // Keep native touch inertia at 120Hz on mobile, and crisp responsive wheel
+    // smoothing on trackpad/mouse without trailing lag.
     const lenis = new Lenis({
       autoRaf: true,
-      lerp: 0.105,
+      lerp: 0.14,
+      wheelMultiplier: 0.95,
       syncTouch: false,
       respectReducedMotion: true,
     });

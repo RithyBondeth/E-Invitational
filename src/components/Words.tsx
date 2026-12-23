@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { clamp, setVar, useMotionAllowed, useScene } from "@/lib/scroll-scene";
 
 // Khmer has no spaces between words. Breaking anywhere else would pull vowel
@@ -15,10 +15,21 @@ function split(text: string, lang: string) {
   return words;
 }
 
-/** Bring in the words up to `p`. Only the few that are moving are touched. */
+const wordCache = new WeakMap<HTMLElement, HTMLElement[]>();
+
+/** Bring in the words up to `p` using cached DOM spans (zero querySelectorAll per frame). */
 export function paintWords(el: HTMLElement, p: number) {
-  const words = el.querySelectorAll<HTMLElement>(".word");
-  words.forEach((word, i) => setVar(word, "--t", clamp(p * (words.length + 5) - i, 0, 5).toFixed(2)));
+  let words = wordCache.get(el);
+  if (!words) {
+    words = [...el.querySelectorAll<HTMLElement>(".word")];
+    wordCache.set(el, words);
+  }
+  const total = words.length + 5;
+  for (let i = 0; i < words.length; i++) {
+    const raw = clamp(p * total - i, 0, 5);
+    const rounded = raw === 0 ? "0" : raw === 5 ? "5" : raw.toFixed(2);
+    setVar(words[i], "--t", rounded);
+  }
 }
 
 interface WordsProps {
@@ -34,6 +45,16 @@ export function Words({ text, lang, className = "", driven = false }: WordsProps
   const ref = useRef<HTMLSpanElement>(null);
   const words = useMemo(() => split(text, lang), [text, lang]);
   const motion = useMotionAllowed();
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    wordCache.set(el, [...el.querySelectorAll<HTMLElement>(".word")]);
+    // Also refresh any ancestor cache (e.g. GateScene's .welcome-card) when language switches.
+    const card = el.closest<HTMLElement>(".welcome-card");
+    if (card) wordCache.delete(card);
+  }, [words]);
+
   useScene(ref, "reveal", motion && !driven, (p, el) => paintWords(el, p), text);
 
   return (

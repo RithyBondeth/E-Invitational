@@ -18,6 +18,10 @@ import { whenIdle } from "@/lib/when-idle";
 
 /** The gates, families, countdown, programme, map and closing words. */
 const PARTS = 6;
+/** Skip the initial wooden knocks & loud drum crash, entering right at the flute melody. */
+const INTRO_SKIP_SECONDS = 5;
+const TARGET_VOLUME = 0.35;
+
 import { CountdownAndCalendar } from "./CountdownAndCalendar";
 import { ScheduleSection } from "./ScheduleSection";
 import { VenueSection } from "./VenueSection";
@@ -38,58 +42,95 @@ export function InvitationShell({
   const [shareOpen, setShareOpen] = useState(false);
   const music = useRef<HTMLAudioElement>(null);
   const musicMuted = useRef(false);
+  const introSkipped = useRef(false);
+  const fadeTimer = useRef<number | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  // Everything after the letter is built while the envelope is still sealed,
-  // one part at a time, and joins the page once the letter has landed. Doing
-  // it all at that moment would freeze the letter in mid-air.
+  useEffect(() => {
+    return () => {
+      if (fadeTimer.current !== null) window.clearInterval(fadeTimer.current);
+    };
+  }, []);
+
+  // Pre-build sections during quiet frames while the envelope is still sealed,
+  // then reveal them cleanly once the letter lands so scrolling never stutters.
   const [unsealing, setUnsealing] = useState(false);
   const [built, setBuilt] = useState(0);
   const [shown, setShown] = useState(0);
   useEffect(() => {
     if (unsealing && !isOpen) return;
-    const step = (from: number, set: (count: number) => void) =>
-      Array.from({ length: PARTS - from }, (_, i) => () => set(from + i + 1));
-    // The gates are needed for the first scroll, the rest just after.
-    if (isOpen) return whenIdle(step(1, (count) => { setBuilt((now) => Math.max(now, count)); setShown(count); }), 900);
-    return whenIdle(step(0, setBuilt), 1000);
+    if (isOpen) {
+      return whenIdle([() => {
+        setBuilt(PARTS);
+        setShown(PARTS);
+      }], 80);
+    }
+    const step = Array.from({ length: PARTS }, (_, i) => () => setBuilt((now) => Math.max(now, i + 1)));
+    return whenIdle(step, 500);
   }, [unsealing, isOpen]);
   const visible = isOpen ? Math.max(1, shown) : 0;
 
   const surface = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!visible) return;
-    // Lay out a large scene as it joins. Left alone, it would do so, and
-    // stutter, at the moment it is scrolled into view.
-    const stage = surface.current?.children[visible - 2]?.querySelector<HTMLElement>(".stage");
-    if (stage) stage.style.contentVisibility = "visible";
     settleScenes();
-    if (!stage) return;
-    const frame = requestAnimationFrame(() => { stage.style.contentVisibility = ""; });
-    return () => {
-      cancelAnimationFrame(frame);
-      stage.style.contentVisibility = "";
-    };
   }, [visible]);
 
   // Gold foil and drifting silk pause in the sections nobody is looking at.
   // The letter is held behind the gates, so that scene looks after itself.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !surface.current) return;
     const watcher = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) setAsleep(target, !isIntersecting);
-    }, { rootMargin: "15%" });
-    for (const part of surface.current!.children) watcher.observe(part);
+    }, { rootMargin: "20%" });
+    for (const part of surface.current.children) watcher.observe(part);
     return () => watcher.disconnect();
-  }, [isOpen, built]);
+  }, [isOpen, visible]);
+
+  const fadeInMusic = (audio: HTMLAudioElement) => {
+    if (fadeTimer.current !== null) window.clearInterval(fadeTimer.current);
+    let vol = 0.04;
+    audio.volume = vol;
+    fadeTimer.current = window.setInterval(() => {
+      if (audio.paused) {
+        if (fadeTimer.current !== null) window.clearInterval(fadeTimer.current);
+        fadeTimer.current = null;
+        return;
+      }
+      vol = Math.min(TARGET_VOLUME, vol + 0.035);
+      audio.volume = vol;
+      if (vol >= TARGET_VOLUME && fadeTimer.current !== null) {
+        window.clearInterval(fadeTimer.current);
+        fadeTimer.current = null;
+      }
+    }, 40);
+  };
+
+  const ensureIntroSkipped = (audio: HTMLAudioElement) => {
+    if (!introSkipped.current && audio.currentTime < INTRO_SKIP_SECONDS) {
+      try {
+        audio.currentTime = INTRO_SKIP_SECONDS;
+        introSkipped.current = true;
+      } catch {
+        // Seek will retry on loadedmetadata / canplay
+      }
+    } else if (audio.currentTime >= INTRO_SKIP_SECONDS) {
+      introSkipped.current = true;
+    }
+  };
 
   const playMusic = () => {
     const audio = music.current;
     if (!audio || !audio.paused) return;
-    audio.volume = 0.35;
+    if (audio.readyState >= 1) {
+      ensureIntroSkipped(audio);
+      fadeInMusic(audio);
+    } else {
+      audio.volume = 0.001;
+    }
     void audio.play().catch(() => setMusicPlaying(!audio.paused));
   };
 
@@ -114,10 +155,10 @@ export function InvitationShell({
       <motion.div
         aria-hidden="true"
         className="footer-lotus"
-        initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
-        whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
-        viewport={{ once: true, amount: "some", margin: "0px 0px -80px" }}
-        transition={{ duration: 2.4, ease: [0.3, 0.1, 0.2, 1] }}
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: "some", margin: "0px 0px -60px" }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
       />
 
       <ScrollReveal className="relative z-10 mx-auto max-w-[580px] flex flex-col items-center">
@@ -168,8 +209,21 @@ export function InvitationShell({
         <audio
           ref={music}
           src="/audio/engagement.mp3"
-          preload="metadata"
-          loop
+          preload="auto"
+          onLoadedMetadata={(e) => ensureIntroSkipped(e.currentTarget)}
+          onCanPlay={(e) => {
+            const audio = e.currentTarget;
+            const wasSkipped = introSkipped.current;
+            ensureIntroSkipped(audio);
+            if (!audio.paused && !wasSkipped) fadeInMusic(audio);
+          }}
+          onEnded={(e) => {
+            const audio = e.currentTarget;
+            audio.currentTime = INTRO_SKIP_SECONDS;
+            introSkipped.current = true;
+            audio.volume = TARGET_VOLUME;
+            void audio.play().catch(() => setMusicPlaying(false));
+          }}
           onPlay={() => setMusicPlaying(true)}
           onPause={() => setMusicPlaying(false)}
           onError={() => setMusicPlaying(false)}

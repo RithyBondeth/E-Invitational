@@ -89,7 +89,7 @@ export function Butterflies({ flying }: { flying: boolean }) {
           : 26 + 34 * Math.sin(fly.beat) ** 3;
         const lift = 1 + bob * 0.22;
         fly.el.style.transform =
-          `translate(${x * width}px, ${y * height}px) translate(-50%, -50%) rotate(${fly.heading}deg) scale(${lift})`;
+          `translate3d(${(x * width).toFixed(1)}px, ${(y * height).toFixed(1)}px, 0) translate(-50%, -50%) rotate(${fly.heading.toFixed(1)}deg) scale(${lift.toFixed(3)})`;
         fly.el.style.visibility = "visible";
         fly.wings[0].style.transform = `scaleX(-1) rotateY(${-raised}deg)`;
         fly.wings[1].style.transform = `rotateY(${-raised}deg)`;

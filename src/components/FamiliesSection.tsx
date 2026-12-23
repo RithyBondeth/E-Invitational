@@ -1,31 +1,40 @@
 "use client";
 
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { INVITATION_DATA, type Language } from "@/lib/invitation-data";
 import { easeBack, easeInOut, easeOut, mix, part, useMotionAllowed, useScene } from "@/lib/scroll-scene";
 import { Chan, ChanFlower, type ChanTint } from "./KhmerOrnaments";
 
 function ParentsPanel({ side, lang }: { side: "groomSide" | "brideSide"; lang: Language }) {
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const crownRef = useRef<SVGElement | null>(null);
   const motion = useMotionAllowed();
   const parents = INVITATION_DATA.parents[side];
   const turn = side === "groomSide" ? 1 : -1;
   const isKm = lang === "km";
 
+  useLayoutEffect(() => {
+    crownRef.current = ref.current?.querySelector<SVGElement>(".panel-crown") ?? null;
+  }, []);
+
   // Each family's panel opens on its outer edge, like a folding screen.
-  useScene(ref, "reveal", motion, (p, el) => {
+  useScene(ref, "reveal", motion, (p) => {
+    const panel = panelRef.current;
+    if (!panel) return;
     const t = easeOut(p);
-    const panel = el.firstElementChild as HTMLElement;
-    panel.style.transform = `translateY(${(1 - t) * 70}px) rotateY(${(1 - t) * 96 * turn}deg)`;
+    panel.style.transform = `translate3d(0, ${(1 - t) * 70}px, 0) rotateY(${(1 - t) * 96 * turn}deg)`;
     panel.style.setProperty("--shade", String((1 - t) * 0.8));
     panel.style.setProperty("--foil", `${mix(130, -30, p)}%`);
     const bloom = easeBack(part(p, 0.6, 1));
-    el.querySelector<SVGElement>(".panel-crown")!.style.transform = `rotate(${(1 - bloom) * -180}deg) scale(${Math.max(0, bloom)})`;
+    if (crownRef.current) {
+      crownRef.current.style.transform = `rotate(${(1 - bloom) * -180}deg) scale(${Math.max(0, bloom)})`;
+    }
   });
 
   return (
     <div ref={ref} className="screen">
-      <div className="screen-panel cotton-card-stock" style={{ transformOrigin: turn > 0 ? "0 50%" : "100% 50%" }}>
+      <div ref={panelRef} className="screen-panel cotton-card-stock" style={{ transformOrigin: turn > 0 ? "0 50%" : "100% 50%" }}>
         <ChanFlower className="panel-crown" tint={side === "groomSide" ? "sky" : "lavender"} />
         <p className={`panel-heading text-[#80590f] ${isKm ? "khmer-body text-sm font-medium" : "font-ceremonial text-xs tracking-[0.18em] uppercase"}`}>
           {isKm ? parents.headingKm : parents.headingEn}
@@ -42,10 +51,12 @@ function ParentsPanel({ side, lang }: { side: "groomSide" | "brideSide"; lang: L
 
 const TINTS: ChanTint[] = ["cream", "lavender", "gold", "sky"];
 const BLOOMS = 7;
-// Points along one side of the garland, from a family's panel to the middle.
 const STRAND = Array.from({ length: BLOOMS }, (_, i) => {
   const t = i / (BLOOMS - 1), s = 1 - t;
-  return { x: s ** 3 * 200 + 3 * s * s * t * 200 + 3 * s * t * t * 330 + t ** 3 * 410, y: s ** 3 * 0 + 3 * s * s * t * 84 + 3 * s * t * t * 96 + t ** 3 * 100 };
+  return {
+    x: s ** 3 * 200 + 3 * s * s * t * 200 + 3 * s * t * t * 330 + t ** 3 * 410,
+    y: s ** 3 * 0 + 3 * s * s * t * 84 + 3 * s * t * t * 96 + t ** 3 * 100,
+  };
 });
 
 /** Two strands of phka chan, one from each family, joined above the couple. */
@@ -68,29 +79,49 @@ function Garland() {
 
 export function FamiliesSection({ lang }: { lang: Language }) {
   const garland = useRef<HTMLDivElement>(null);
+  const garlandNodes = useRef<{ vines: SVGPathElement[]; blooms: { el: SVGGElement; at: number }[] } | null>(null);
   const couple = useRef<HTMLDivElement>(null);
+  const coupleNodes = useRef<HTMLElement[]>([]);
   const motion = useMotionAllowed();
   const isKm = lang === "km";
   const { groom, bride } = INVITATION_DATA.couple;
 
-  useScene(garland, "reveal", motion, (p, el) => {
-    el.querySelectorAll<SVGPathElement>(".garland-vine").forEach((vine) => {
-      vine.style.strokeDashoffset = String(1 - part(p, 0.05, 0.8));
-    });
-    el.querySelectorAll<SVGGElement>(".garland-bloom").forEach((bloom) => {
-      const at = Number(bloom.dataset.at) * 0.68;
+  useLayoutEffect(() => {
+    if (garland.current) {
+      garlandNodes.current = {
+        vines: [...garland.current.querySelectorAll<SVGPathElement>(".garland-vine")],
+        blooms: [...garland.current.querySelectorAll<SVGGElement>(".garland-bloom")].map((el) => ({
+          el,
+          at: Number(el.dataset.at) * 0.68,
+        })),
+      };
+    }
+    if (couple.current) {
+      coupleNodes.current = [...couple.current.querySelectorAll<HTMLElement>(".couple-name, .union")];
+    }
+  }, []);
+
+  useScene(garland, "reveal", motion, (p) => {
+    const g = garlandNodes.current;
+    if (!g) return;
+    const vineOffset = String(1 - part(p, 0.05, 0.8));
+    for (let i = 0; i < g.vines.length; i++) g.vines[i].style.strokeDashoffset = vineOffset;
+    for (let i = 0; i < g.blooms.length; i++) {
+      const { el, at } = g.blooms[i];
       const t = easeBack(part(p, at + 0.06, at + 0.32));
-      bloom.style.transform = `rotate(${(1 - t) * -140}deg) scale(${Math.max(0, t)})`;
-    });
+      el.style.transform = `rotate(${(1 - t) * -140}deg) scale(${Math.max(0, t)})`;
+    }
   });
 
   useScene(couple, "reveal", motion, (p, el) => {
+    const [left, union, right] = coupleNodes.current;
+    if (!left || !union || !right) return;
     const meet = easeInOut(part(p, 0.12, 0.95));
+    const lift = 1 - easeOut(p);
     el.style.setProperty("--foil", `${mix(130, -30, part(p, 0.3, 1))}%`);
-    el.style.transform = `perspective(1200px) translateY(${(1 - easeOut(p)) * 80}px) rotateX(${(1 - easeOut(p)) * -34}deg)`;
-    const [left, union, right] = [...el.querySelectorAll<HTMLElement>(".couple-name, .union")];
-    left.style.transform = `translateX(${(1 - meet) * -46}%)`;
-    right.style.transform = `translateX(${(1 - meet) * 46}%)`;
+    el.style.transform = `perspective(1200px) translate3d(0, ${lift * 80}px, 0) rotateX(${lift * -34}deg)`;
+    left.style.transform = `translate3d(${(1 - meet) * -46}%, 0, 0)`;
+    right.style.transform = `translate3d(${(1 - meet) * 46}%, 0, 0)`;
     left.style.opacity = right.style.opacity = String(part(p, 0.15, 0.7));
     const bloom = easeBack(part(p, 0.4, 1));
     union.style.transform = `rotate(${(1 - meet) * -200}deg) scale(${Math.max(0, bloom)})`;

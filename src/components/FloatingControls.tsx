@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll } from "motion/react";
+import { useEffect, useRef } from "react";
 import { AudioLines, Music2, Share2 } from "lucide-react";
 import type { Language } from "@/lib/invitation-data";
 
@@ -15,19 +15,45 @@ interface FloatingControlsProps {
 export function FloatingControls({
   lang, onLanguageChange, musicPlaying, onToggleMusic, onOpenShare,
 }: FloatingControlsProps) {
-  const { scrollYProgress } = useScroll();
+  const barRef = useRef<HTMLDivElement>(null);
+  const hasShare = Boolean(onOpenShare);
   const isKm = lang === "km";
   const audioLabel = musicPlaying
     ? isKm ? "បិទតន្ត្រី" : "Mute music"
     : isKm ? "បើកតន្ត្រី" : "Play music";
 
+  useEffect(() => {
+    if (!hasShare) return;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const bar = barRef.current;
+      if (!bar) return;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / max));
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    paint();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+    };
+  }, [hasShare]);
+
   return (
     <header className="invitation-controls">
       {onOpenShare && (
         <>
-          <motion.div
-            style={{ scaleX: scrollYProgress }}
-            className="fixed inset-x-0 top-0 h-0.5 bg-[#e9c482] origin-left"
+          <div
+            ref={barRef}
+            style={{ transform: "scaleX(0)" }}
+            className="fixed inset-x-0 top-0 h-0.5 bg-[#e9c482] origin-left will-change-transform"
             aria-hidden="true"
           />
           <button

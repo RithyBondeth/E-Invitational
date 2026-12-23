@@ -148,19 +148,21 @@ export function Petals({ ref, ambient = true }: { ref?: Ref<PetalsHandle>; ambie
       }
 
       // Fireflies are a function of time, so nothing needs to be stored.
-      const c = contexts[0];
-      c.globalCompositeOperation = "lighter";
-      const flies = !ambient ? 0 : width < 700 ? 16 : 30;
-      for (let i = 0; i < flies; i++) {
-        const a = i * 2.399;
-        const x = width * ((i * 0.618) % 1) + Math.sin(clock * 0.31 + a) * 34;
-        const y = height * ((i * 0.377 + 0.07) % 1) + Math.cos(clock * 0.23 + a * 2) * 30;
-        const size = 4 + (i % 4) * 2;
-        c.globalAlpha = 0.65 * Math.max(0, Math.sin(clock * (0.7 + (i % 5) * 0.13) + a)) ** 2;
-        c.drawImage(spark, x - size, y - size, size * 2, size * 2);
+      const flies = !ambient ? 0 : width < 700 ? 12 : 22;
+      if (flies > 0) {
+        const c = contexts[0];
+        c.globalCompositeOperation = "lighter";
+        for (let i = 0; i < flies; i++) {
+          const a = i * 2.399;
+          const x = width * ((i * 0.618) % 1) + Math.sin(clock * 0.31 + a) * 34;
+          const y = height * ((i * 0.377 + 0.07) % 1) + Math.cos(clock * 0.23 + a * 2) * 30;
+          const size = 4 + (i % 4) * 2;
+          c.globalAlpha = 0.65 * Math.max(0, Math.sin(clock * (0.7 + (i % 5) * 0.13) + a)) ** 2;
+          c.drawImage(spark, x - size, y - size, size * 2, size * 2);
+        }
+        c.globalCompositeOperation = "source-over";
+        c.globalAlpha = 1;
       }
-      c.globalCompositeOperation = "source-over";
-      c.globalAlpha = 1;
 
       for (let i = petals.length - 1; i >= 0; i--) {
         const petal = petals[i];
@@ -212,7 +214,7 @@ export function Petals({ ref, ambient = true }: { ref?: Ref<PetalsHandle>; ambie
     const resize = new ResizeObserver(() => {
       width = layers[0].clientWidth;
       height = layers[0].clientHeight;
-      ratio = Math.min(devicePixelRatio, width < 700 ? 2 : 1.5);
+      ratio = Math.min(devicePixelRatio, 1.5);
       for (const layer of layers) {
         layer.width = Math.round(width * ratio);
         layer.height = Math.round(height * ratio);

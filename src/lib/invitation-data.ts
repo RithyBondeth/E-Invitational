@@ -51,7 +51,7 @@ export const INVITATION_DATA = {
       givenKm: "សុខពន្លឺ",
       givenEn: "Sokponleu",
       /** The name on the first screen, above the envelope. */
-      coverEn: "Panha",
+      coverEn: "Ponleu",
       familyKm: "លន់",
       familyEn: "LON",
       roleKm: "កូនប្រុសនាម",
@@ -154,13 +154,16 @@ export const INVITATION_DATA = {
     titleEn: "Bride's Residence · Siem Reap",
     regionKm: "ក្រុងសៀមរាប ខេត្តសៀមរាប ព្រះរាជាណាចក្រកម្ពុជា",
     regionEn: "Siem Reap, Kingdom of Cambodia",
-    lat: 13.384631,
-    lng: 103.869017,
-    coordinatesLabel: "13.384631° N, 103.869017° E",
-    googleMapsUrl:
-      "https://www.google.com/maps/search/13.384631,+103.869017?entry=tts&g_ep=EgoyMDI1MTAyMC4wIPu8ASoASAFQAw%3D%3D&skid=06eac014-c4d4-4721-b254-9c801b60983d",
-    embedUrl:
-      "https://maps.google.com/maps?q=13.384631,103.869017&z=16&output=embed",
+    directionsKm: [
+      "ធ្វើដំណើរតាមផ្លូវឆាលដឺហ្គោល (រុក្ខវិថីព្រះសីហនុ) ហួសផ្លូវ ៦០ ម៉ែត្រ និងមន្ទីរពេទ្យគន្ធបុប្ផា ប្រហែល ៨០០ ម៉ែត្រ",
+      "បត់ស្តាំចូលតាមផ្លូវ SOS ត្រង់ឆ្ពោះទៅស្ទឹងសៀមរាប ប្រហែល ៦០០ ម៉ែត្រ",
+      "មុនដល់ស្ពានស្ទឹងសៀមរាប បត់ឆ្វេងចូលប្រហែល ២០០ ម៉ែត្រ នឹងដល់គេហដ្ឋានខាងស្រី",
+    ],
+    directionsEn: [
+      "Head north on Charles de Gaulle Ave (Preah Sihanouk Ave), about 800m past Street 60 & Kantha Bopha Hospital",
+      "Turn right onto SOS Road (past SOS School) and continue east for about 600m toward Siem Reap River",
+      "Just before the river bridge, turn left (north) for about 200m to reach the Bride's Residence",
+    ],
   },
 } as const;
 

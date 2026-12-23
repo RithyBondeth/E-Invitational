@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { INVITATION_DATA, type Language, type ScheduleMilestone } from "@/lib/invitation-data";
 import { easeInOut, mix, part, setAsleep, setAttr, usePinned, useScene } from "@/lib/scroll-scene";
 import { EventArt, Foreground, Horizon, SkyCloud } from "./MorningArt";
@@ -49,63 +49,112 @@ function EventCard({ item, index, lang }: { item: ScheduleMilestone; index: numb
   );
 }
 
+interface MorningNodes {
+  landNear: HTMLElement;
+  landFar: HTMLElement;
+  landFront: HTMLElement;
+  skyMorning: HTMLElement;
+  skyNoon: HTMLElement;
+  groundDay: HTMLElement;
+  farDay: HTMLElement;
+  sun: HTMLElement;
+  clouds: SVGElement[];
+  cards: { el: HTMLElement; hour: Element; minute: Element }[];
+  legs: { el: HTMLElement; art: SVGElement }[];
+  dots: HTMLElement[];
+}
+
 /** One morning, from sunrise to the banquet, travelled sideways. */
 export function ScheduleSection({ lang }: { lang: Language }) {
   const track = useRef<HTMLDivElement>(null);
+  const nodes = useRef<MorningNodes | null>(null);
   const pinned = usePinned();
   const isKm = lang === "km";
 
+  // Cache DOM references once so scroll frames perform zero DOM selector queries.
+  useLayoutEffect(() => {
+    const root = track.current;
+    if (!pinned || !root) {
+      nodes.current = null;
+      return;
+    }
+    nodes.current = {
+      landNear: root.querySelector<HTMLElement>(".land-near")!,
+      landFar: root.querySelector<HTMLElement>(".land-far")!,
+      landFront: root.querySelector<HTMLElement>(".land-front")!,
+      skyMorning: root.querySelector<HTMLElement>(".sky-morning")!,
+      skyNoon: root.querySelector<HTMLElement>(".sky-noon")!,
+      groundDay: root.querySelector<HTMLElement>(".ground-day")!,
+      farDay: root.querySelector<HTMLElement>(".far-day")!,
+      sun: root.querySelector<HTMLElement>(".sun")!,
+      clouds: [...root.querySelectorAll<SVGElement>(".sky-cloud")],
+      cards: [...root.querySelectorAll<HTMLElement>(".event-turn")].map((el) => ({
+        el,
+        hour: el.querySelector(".hand-hour")!,
+        minute: el.querySelector(".hand-minute")!,
+      })),
+      legs: [...root.querySelectorAll<HTMLElement>(".leg")].map((el) => ({
+        el,
+        art: el.firstElementChild as SVGElement,
+      })),
+      dots: [...root.querySelectorAll<HTMLElement>(".leg-dots i")],
+    };
+  }, [pinned]);
+
   // The land is wide enough for any screen. Draw only the stretch in view.
   useEffect(() => {
-    if (!pinned) return;
+    if (!pinned || !track.current) return;
     const watcher = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) setAsleep(target, !isIntersecting);
     });
-    track.current!.querySelectorAll(".land-front > svg, .land-far svg").forEach((pond) => watcher.observe(pond));
+    track.current.querySelectorAll(".land-front > svg, .land-far svg").forEach((pond) => watcher.observe(pond));
     return () => watcher.disconnect();
   }, [pinned]);
 
-  useScene(track, "pin", pinned, (p, root) => {
+  useScene(track, "pin", pinned, (p) => {
+    const n = nodes.current;
+    if (!n) return;
+
     const first = easeInOut(part(p, 0.2, 0.42));
     const second = easeInOut(part(p, 0.6, 0.82));
     const leg = first + second; // 0 arrival, 1 procession, 2 banquet
     const hour = mix(mix(HOURS[0], HOURS[1], first), HOURS[2], second);
-    const one = (name: string) => root.querySelector<HTMLElement>(name)!;
 
-    one(".land-near").style.transform = `translateX(${(-leg / 3) * 100}%)`;
-    one(".land-far").style.transform = `translateX(${-leg * 16 - p * 4}%)`;
-    one(".land-front").style.transform = `translateX(${-leg * 26 - p * 6}%)`;
-    one(".sky-morning").style.opacity = String(first);
-    one(".sky-noon").style.opacity = String(second);
-    // Daylight is a second drawing that fades in. Recolouring one would redraw it.
-    one(".ground-day").style.opacity = String(Math.min(1, 0.35 + leg * 0.45));
-    one(".far-day").style.opacity = String(leg / 2);
+    n.landNear.style.transform = `translate3d(${(-leg / 3) * 100}%, 0, 0)`;
+    n.landFar.style.transform = `translate3d(${-leg * 16 - p * 4}%, 0, 0)`;
+    n.landFront.style.transform = `translate3d(${-leg * 26 - p * 6}%, 0, 0)`;
+    n.skyMorning.style.opacity = String(first);
+    n.skyNoon.style.opacity = String(second);
+    n.groundDay.style.opacity = String(Math.min(1, 0.35 + leg * 0.45));
+    n.farDay.style.opacity = String(leg / 2);
 
     const arc = mix(0.1, 0.62, p) * Math.PI;
-    one(".sun").style.transform = `translate(${mix(4, 82, p)}vw, ${mix(66, 7, Math.sin(arc))}vh)`;
-    root.querySelectorAll<SVGElement>(".sky-cloud").forEach((cloud, i) => {
-      cloud.style.transform = `translateX(${(0.5 - p) * (34 + i * 26)}vw)`;
-    });
+    n.sun.style.transform = `translate3d(${mix(4, 82, p)}vw, ${mix(66, 7, Math.sin(arc))}vh, 0)`;
+    for (let i = 0; i < n.clouds.length; i++) {
+      n.clouds[i].style.transform = `translate3d(${(0.5 - p) * (34 + i * 26)}vw, 0, 0)`;
+    }
 
-    root.querySelectorAll<HTMLElement>(".event-turn").forEach((card, i) => {
+    for (let i = 0; i < n.cards.length; i++) {
+      const card = n.cards[i];
       const angle = (i - leg) * 180;
       const facing = Math.abs(angle) < 90;
-      card.style.visibility = facing ? "visible" : "hidden";
-      if (!facing) return;
-      card.style.transform = `translateZ(-60px) rotateY(${angle}deg) translateZ(60px) scale(${1 - Math.min(0.14, Math.abs(angle) / 600)})`;
-      setAttr(card.querySelector(".hand-hour")!, "transform", `rotate(${hour * 30})`);
-      setAttr(card.querySelector(".hand-minute")!, "transform", `rotate(${hour * 360})`);
-    });
-    root.querySelectorAll<HTMLElement>(".leg").forEach((scene, i) => {
+      card.el.style.visibility = facing ? "visible" : "hidden";
+      if (!facing) continue;
+      card.el.style.transform =
+        `translateZ(-60px) rotateY(${angle}deg) translateZ(60px) scale(${1 - Math.min(0.14, Math.abs(angle) / 600)})`;
+      setAttr(card.hour, "transform", `rotate(${hour * 30})`);
+      setAttr(card.minute, "transform", `rotate(${hour * 360})`);
+    }
+    for (let i = 0; i < n.legs.length; i++) {
+      const scene = n.legs[i];
       const near = 1 - Math.min(1, Math.abs(i - leg));
-      setAsleep(scene, !near);
-      const art = scene.firstElementChild as SVGElement;
-      art.style.transform = `translateY(${(1 - near) * 16}%) scale(${mix(0.8, 1, near)})`;
-      art.style.opacity = String(part(near, 0.04, 0.4));
-    });
-    root.querySelectorAll<HTMLElement>(".leg-dots i").forEach((dot, i) => {
-      dot.style.transform = `scaleX(${part(p, i / 3, (i + 1) / 3)})`;
-    });
+      setAsleep(scene.el, !near);
+      scene.art.style.transform = `translate3d(0, ${(1 - near) * 16}%, 0) scale(${mix(0.8, 1, near)})`;
+      scene.art.style.opacity = String(part(near, 0.04, 0.4));
+    }
+    for (let i = 0; i < n.dots.length; i++) {
+      n.dots[i].style.transform = `scaleX(${part(p, i / 3, (i + 1) / 3)})`;
+    }
   }, lang);
 
   return (

@@ -212,6 +212,11 @@ body {
   }
 }
 
+html.lenis-scrolling :is(.text-foil-on-cream, .text-foil-on-navy),
+html.lenis-scrolling .foil-glance::after {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .text-foil-on-cream,
   .text-foil-on-navy,

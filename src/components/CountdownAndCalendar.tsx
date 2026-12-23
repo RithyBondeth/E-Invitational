@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   INVITATION_DATA,
   toKhmerDigits,
   type Language,
 } from "@/lib/invitation-data";
+import { watchVisible } from "@/lib/scroll-scene";
 import { ScrollReveal } from "./ScrollReveal";
 import { CalendarScene } from "./CalendarScene";
 import { Words } from "./Words";
@@ -33,14 +34,14 @@ function calculateTimeLeft(): TimeLeft {
 
 function EditorialDigit({ value }: { value: string }) {
   return (
-    <div className="relative h-14 sm:h-16 [perspective:240px] flex items-center justify-center">
-      <AnimatePresence mode="wait" initial={false}>
+    <div className="relative h-14 sm:h-16 flex items-center justify-center overflow-hidden">
+      <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={value}
-          initial={{ y: -22, rotateX: 88, opacity: 0 }}
-          animate={{ y: 0, rotateX: 0, opacity: 1 }}
-          exit={{ y: 22, rotateX: -88, opacity: 0 }}
-          transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+          initial={{ y: -14, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 14, opacity: 0 }}
+          transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
           className="font-serif text-4xl sm:text-5xl font-light tabular-nums text-[#FDFED2] leading-none"
         >
           {value}
@@ -50,24 +51,33 @@ function EditorialDigit({ value }: { value: string }) {
   );
 }
 
-export function CountdownAndCalendar({ lang }: { lang: Language }) {
-  const isKm = lang === "km";
-  const section = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: section,
-    offset: ["start end", "start 0.5"],
-  });
-  const clipPath = useTransform(scrollYProgress, [0, 1], [
-    "inset(0% 15% round 20vw 20vw 0vw 0vw)",
-    "inset(0% 0% round 0vw 0vw 0vw 0vw)",
-  ], { ease: (t) => 1 - (1 - t) ** 2 });
+/** Isolated countdown clock that ticks only while visible on screen. */
+function CountdownGrid({ isKm }: { isKm: boolean }) {
+  const gridRef = useRef<HTMLDivElement>(null);
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
     setTimeLeft(calculateTimeLeft());
-    const id = window.setInterval(() => setTimeLeft(calculateTimeLeft()), 1000);
-    return () => window.clearInterval(id);
+    let timer = 0;
+    const stop = () => {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+    };
+    const unwatch = watchVisible(el, (visible) => {
+      stop();
+      if (visible) {
+        setTimeLeft(calculateTimeLeft());
+        timer = window.setInterval(() => setTimeLeft(calculateTimeLeft()), 1000);
+      }
+    });
+    return () => {
+      stop();
+      unwatch();
+    };
   }, []);
 
   const units = [
@@ -98,10 +108,40 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
   ];
 
   return (
-    <motion.section
+    <div
+      ref={gridRef}
+      className="mt-10 grid grid-cols-4 divide-x divide-[#E2C278]/25 border-y border-[#E2C278]/25 py-6 sm:py-8"
+    >
+      {units.map((u, idx) => (
+        <motion.div
+          key={u.key}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, delay: idx * 0.08, ease: EASE_EDITORIAL }}
+          className="px-2 flex flex-col items-center"
+        >
+          <EditorialDigit value={isKm ? toKhmerDigits(u.value) : u.value} />
+          <span
+            className={`mt-2 text-[11px] sm:text-xs ${
+              isKm ? "khmer-body" : "font-ceremonial tracking-[0.22em] uppercase"
+            }`}
+            style={{ color: "var(--champagne)" }}
+          >
+            {isKm ? u.labelKm : u.labelEn}
+          </span>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+export function CountdownAndCalendar({ lang }: { lang: Language }) {
+  const isKm = lang === "km";
+
+  return (
+    <section
       id="save-the-date"
-      ref={section}
-      style={reduced ? undefined : { clipPath }}
       className="relative scroll-mt-12 pb-24 sm:pb-32 night-calendar text-[#FDFED2] border-y border-[#E2C278]/35 overflow-clip"
     >
       <div className="silk" aria-hidden="true" />
@@ -111,43 +151,21 @@ export function CountdownAndCalendar({ lang }: { lang: Language }) {
             Save The Date
           </p>
           <h2 className="mt-2 khmer-display text-2xl sm:text-3xl text-[#FDFED2]">
-            <Words lang={lang} className="text-foil-on-navy" text={isKm ? "រាប់ថយក្រោយដល់ថ្ងៃសិរីមង្គល" : "Counting Down to Our Day"} />
+            <Words
+              lang={lang}
+              className="text-foil-on-navy"
+              text={isKm ? "រាប់ថយក្រោយដល់ថ្ងៃសិរីមង្គល" : "Counting Down to Our Day"}
+            />
           </h2>
           <p className="mt-1 text-sm sm:text-base text-[#fff6e4]/90 khmer-body">
-            {isKm
-              ? INVITATION_DATA.eventDate.fullKm
-              : INVITATION_DATA.eventDate.fullEn}
+            {isKm ? INVITATION_DATA.eventDate.fullKm : INVITATION_DATA.eventDate.fullEn}
           </p>
         </ScrollReveal>
 
-        <div className="mt-10 grid grid-cols-4 divide-x divide-[#E2C278]/25 border-y border-[#E2C278]/25 py-6 sm:py-8">
-          {units.map((u, idx) => (
-            <motion.div
-              key={u.key}
-              initial={{ opacity: 0, y: 70, rotateX: -80, scale: 0.7 }}
-              whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 1.1, delay: idx * 0.12, ease: EASE_EDITORIAL }}
-              className="px-2 flex flex-col items-center"
-            >
-              <EditorialDigit value={isKm ? toKhmerDigits(u.value) : u.value} />
-              <span
-                className={`mt-2 text-[11px] sm:text-xs ${
-                  isKm
-                    ? "khmer-body"
-                    : "font-ceremonial tracking-[0.22em] uppercase"
-                }`}
-                style={{ color: "var(--champagne)" }}
-              >
-                {isKm ? u.labelKm : u.labelEn}
-              </span>
-            </motion.div>
-          ))}
-        </div>
-
+        <CountdownGrid isKm={isKm} />
       </div>
 
       <CalendarScene lang={lang} />
-    </motion.section>
+    </section>
   );
 }

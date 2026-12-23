@@ -106,7 +106,7 @@ export function LivingPaper({ phase }: { phase: LetterPhase }) {
   useEffect(() => {
     const el = canvas.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const gl = el.getContext("webgl2", { alpha: false, antialias: false });
+    const gl = el.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
     if (!gl) return;
 
     const program = gl.createProgram()!;
@@ -167,7 +167,7 @@ export function LivingPaper({ phase }: { phase: LetterPhase }) {
     wake.current = start;
 
     const resize = new ResizeObserver(() => {
-      const ratio = Math.min(devicePixelRatio, 2);
+      const ratio = Math.min(devicePixelRatio, 1.5);
       el.width = Math.round(el.clientWidth * ratio);
       el.height = Math.round(el.clientHeight * ratio);
       gl.viewport(0, 0, el.width, el.height);
@@ -189,7 +189,7 @@ export function LivingPaper({ phase }: { phase: LetterPhase }) {
     };
     const onLeave = () => { pointer.on = 0; };
     const onLost = () => { el.style.visibility = "hidden"; };
-    sheet.addEventListener("pointermove", onMove);
+    sheet.addEventListener("pointermove", onMove, { passive: true });
     sheet.addEventListener("pointerleave", onLeave);
     sheet.addEventListener("pointercancel", onLeave);
     el.addEventListener("webglcontextlost", onLost);
