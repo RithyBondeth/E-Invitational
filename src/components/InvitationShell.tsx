@@ -16,33 +16,33 @@ import { Words } from "./Words";
 import { setAsleep, settleScenes } from "@/lib/scroll-scene";
 import { whenIdle } from "@/lib/when-idle";
 
-/** The gates, families, countdown, programme, map and closing words. */
-const PARTS = 6;
-/** Skip the initial wooden knocks & loud drum crash, entering right at the flute melody. */
-const INTRO_SKIP_SECONDS = 5;
+/** The gates, families, countdown, programme, dress code, map, guest blessing and closing words. */
+const PARTS = 8;
+/** Skip the 13-second piano intro so music enters right on the Khmer melody when opening the letter. */
+const INTRO_SKIP_SECONDS = 13;
 const TARGET_VOLUME = 0.35;
 
 import { CountdownAndCalendar } from "./CountdownAndCalendar";
 import { ScheduleSection } from "./ScheduleSection";
+import { DressCodeSection } from "./DressCodeSection";
 import { VenueSection } from "./VenueSection";
+import { BlessingSection } from "./BlessingSection";
 import { ShareLinkModal } from "./ShareLinkModal";
 
 interface InvitationShellProps {
   guestName?: string;
-  initialLang?: Language;
 }
 
 export function InvitationShell({
   guestName,
-  initialLang = "km",
 }: InvitationShellProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [lang, setLang] = useState<Language>(initialLang);
+  const lang: Language = "km";
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const music = useRef<HTMLAudioElement>(null);
   const musicMuted = useRef(false);
-  const introSkipped = useRef(false);
+  const pendingFadeIn = useRef(false);
   const fadeTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -109,29 +109,40 @@ export function InvitationShell({
     }, 40);
   };
 
-  const ensureIntroSkipped = (audio: HTMLAudioElement) => {
-    if (!introSkipped.current && audio.currentTime < INTRO_SKIP_SECONDS) {
-      try {
-        audio.currentTime = INTRO_SKIP_SECONDS;
-        introSkipped.current = true;
-      } catch {
-        // Seek will retry on loadedmetadata / canplay
-      }
-    } else if (audio.currentTime >= INTRO_SKIP_SECONDS) {
-      introSkipped.current = true;
+  const ensureIntroSkipped = (audio: HTMLAudioElement): boolean => {
+    if (audio.currentTime >= INTRO_SKIP_SECONDS - 0.25) return true;
+    if (audio.readyState < 1) return false;
+    try {
+      audio.currentTime = INTRO_SKIP_SECONDS;
+      return audio.currentTime >= INTRO_SKIP_SECONDS - 0.25;
+    } catch {
+      // Seek will retry on loadedmetadata / canplay / playing
+      return false;
+    }
+  };
+
+  const syncStartAndFade = (audio: HTMLAudioElement) => {
+    const skipped = ensureIntroSkipped(audio);
+    if (skipped && pendingFadeIn.current && !audio.paused) {
+      pendingFadeIn.current = false;
+      fadeInMusic(audio);
     }
   };
 
   const playMusic = () => {
     const audio = music.current;
     if (!audio || !audio.paused) return;
-    if (audio.readyState >= 1) {
-      ensureIntroSkipped(audio);
+    if (ensureIntroSkipped(audio)) {
+      pendingFadeIn.current = false;
       fadeInMusic(audio);
     } else {
+      pendingFadeIn.current = true;
       audio.volume = 0.001;
     }
-    void audio.play().catch(() => setMusicPlaying(!audio.paused));
+    void audio.play().catch(() => {
+      pendingFadeIn.current = false;
+      setMusicPlaying(!audio.paused);
+    });
   };
 
   const handleToggleMusic = () => {
@@ -148,7 +159,9 @@ export function InvitationShell({
     <FamiliesSection key="families" lang={lang} />,
     <CountdownAndCalendar key="countdown" lang={lang} />,
     <ScheduleSection key="schedule" lang={lang} />,
+    <DressCodeSection key="dress-code" lang={lang} />,
     <VenueSection key="venue" lang={lang} />,
+    <BlessingSection key="blessing" lang={lang} guestName={guestName} />,
     <footer key="closing" className="relative night-footer text-[#FDFED2] px-6 pt-16 pb-[max(200px,30vw)] sm:pb-[260px] text-center overflow-clip border-t border-[#E2C278]/35">
       <div className="silk" aria-hidden="true" />
       <Petals />
@@ -163,12 +176,24 @@ export function InvitationShell({
 
       <ScrollReveal className="relative z-10 mx-auto max-w-[580px] flex flex-col items-center">
         {/* The wrapper is watched, as the seal itself starts off screen. */}
-        <motion.div initial="away" whileInView="home" viewport={{ once: true, amount: 0.6 }}>
+        <motion.div
+          className="relative"
+          initial="away"
+          whileInView="home"
+          viewport={{ once: true, amount: 0.45 }}
+        >
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-5 rounded-full bg-[radial-gradient(circle,#f3d68a55_0%,transparent_70%)]"
+            variants={{ away: { opacity: 0, scale: 0.4 }, home: { opacity: 1, scale: 1 } }}
+            transition={{ duration: 1.0, delay: 1.15, ease: [0.22, 1, 0.36, 1] }}
+          />
           <motion.img
             src="/images/monogram-seal.webp"
             width={96}
             height={96}
             alt=""
+            className="relative z-10"
             variants={{ away: { x: "-70vw", rotate: -540 }, home: { x: 0, rotate: 0 } }}
             transition={{ duration: 1.9, ease: [0.16, 0.8, 0.3, 1] }}
           />
@@ -178,49 +203,53 @@ export function InvitationShell({
         </p>
         <p className="mt-2 max-w-[440px] text-xs sm:text-sm text-[#fff6e4] khmer-body leading-relaxed">
           <Words lang={lang} text={isKm
-            ? "វត្តមានរបស់លោកអ្នក គឺជាកិត្តិយសដ៏ខ្ពង់ខ្ពស់សម្រាប់គ្រួសារទាំងសងខាង។ សូមជួបប្រទះតែពុទ្ធពរទាំងបួនប្រការ គឺអាយុ វណ្ណៈ សុខៈ ពលៈ កុំបីឃ្លៀងឃ្លាតឡើយ។"
-            : "We deeply cherish your love, presence, and blessings as Sokponleu and Morokot begin this beautiful new chapter together in Siem Reap."} />
+            ? "វត្តមានដ៏ឧត្តុង្គឧត្តមរបស់លោកអ្នក គឺជាកិត្តិយសដ៏ខ្ពង់ខ្ពស់សម្រាប់គ្រួសារទាំងសងខាង។ យើងខ្ញុំសូមទន្ទឹងរង់ចាំទទួលស្វាគមន៍លោកអ្នកដោយក្តីគោរព និងសោមនស្សរីករាយបំផុត។"
+            : "Your cherished presence is the greatest honor for both of our families. We eagerly look forward to welcoming you with joyful hearts in Siem Reap."} />
         </p>
 
         <KhmerCrestDivider tone="dark" className="my-7" />
 
-        <p className="font-serif text-xl sm:text-2xl text-[#FDFED2]">
-          {INVITATION_DATA.couple.groom.fullEn} &amp;{" "}
-          {INVITATION_DATA.couple.bride.fullEn}
-        </p>
-        <p className="font-ceremonial text-[10px] tracking-[0.28em] uppercase text-[#C2B6D6] mt-1">
-          10 January 2027 · Siem Reap, Cambodia
-        </p>
-
-        <button
-          type="button"
-          onClick={() => setShareOpen(true)}
-          className="mt-7 rounded-full border border-[#e2c278]/70 bg-[#071530]/75 px-6 py-2 text-sm text-[#fff6e4] hover:border-[#FDFED2] hover:text-[#FDFED2] transition-colors cursor-pointer khmer-body"
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.96 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.95, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col items-center"
         >
-          {isKm ? "បង្កើតតំណអញ្ជើញភ្ញៀវ" : "Create Personalized Guest Link"}
-        </button>
+          <p className="font-serif text-xl sm:text-2xl text-[#FDFED2]">
+            {INVITATION_DATA.couple.groom.fullEn} &amp;{" "}
+            {INVITATION_DATA.couple.bride.fullEn}
+          </p>
+          <p className="font-ceremonial text-[10px] tracking-[0.28em] uppercase text-[#C2B6D6] mt-1">
+            10 January 2027 · Siem Reap, Cambodia
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            className="mt-7 rounded-full border border-[#e2c278]/70 bg-[#071530]/75 px-6 py-2 text-sm text-[#fff6e4] hover:border-[#FDFED2] hover:text-[#FDFED2] transition-colors cursor-pointer khmer-body"
+          >
+            {isKm ? "បង្កើតតំណអញ្ជើញភ្ញៀវ" : "Create Personalized Guest Link"}
+          </button>
+        </motion.div>
       </ScrollReveal>
     </footer>,
-  ], [lang, isKm]);
+  ], [lang, isKm, guestName]);
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="invitation" lang={lang}>
         <audio
           ref={music}
-          src="/audio/engagement.mp3"
+          src="/audio/engagement-theme.mp3"
           preload="auto"
-          onLoadedMetadata={(e) => ensureIntroSkipped(e.currentTarget)}
-          onCanPlay={(e) => {
-            const audio = e.currentTarget;
-            const wasSkipped = introSkipped.current;
-            ensureIntroSkipped(audio);
-            if (!audio.paused && !wasSkipped) fadeInMusic(audio);
-          }}
+          onLoadedMetadata={(e) => syncStartAndFade(e.currentTarget)}
+          onCanPlay={(e) => syncStartAndFade(e.currentTarget)}
+          onPlaying={(e) => syncStartAndFade(e.currentTarget)}
           onEnded={(e) => {
             const audio = e.currentTarget;
             audio.currentTime = INTRO_SKIP_SECONDS;
-            introSkipped.current = true;
+            pendingFadeIn.current = false;
             audio.volume = TARGET_VOLUME;
             void audio.play().catch(() => setMusicPlaying(false));
           }}
@@ -230,11 +259,9 @@ export function InvitationShell({
         />
         <SmoothScrollProvider enabled={isOpen} />
         <FloatingControls
-          lang={lang}
-          onLanguageChange={setLang}
+          isOpen={isOpen}
           musicPlaying={musicPlaying}
           onToggleMusic={handleToggleMusic}
-          onOpenShare={isOpen ? () => setShareOpen(true) : undefined}
         />
         <main>
           <ArtTextures />
