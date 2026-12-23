@@ -50,8 +50,8 @@ export function Words({ text, lang, className = "", driven = false }: WordsProps
     const el = ref.current;
     if (!el) return;
     wordCache.set(el, [...el.querySelectorAll<HTMLElement>(".word")]);
-    // Also refresh any ancestor cache (e.g. GateScene's .welcome-card) when language switches.
-    const card = el.closest<HTMLElement>(".welcome-card");
+    // Also refresh any driven ancestor cache when language switches.
+    const card = el.closest<HTMLElement>(".welcome-card, .blessing-verse-block");
     if (card) wordCache.delete(card);
   }, [words]);
 

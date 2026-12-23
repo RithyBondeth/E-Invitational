@@ -50,14 +50,14 @@ export function InvitationCover({
   const phase = isOpen ? "open" : opening ? "opening" : "sealed";
   const openLabel = isKm ? "បើកធៀបអញ្ជើញ" : "Open Invitation";
 
-  // Gold dust as the wax lifts, then petals as the letter leaves the pocket.
+  // Gold dust as the wax seal releases, then pastel petals as the letter blooms forward.
   useEffect(() => {
     if (!opening || !envelope.current) return;
     const box = envelope.current.getBoundingClientRect();
     const x = box.left + box.width / 2;
     const timers = [
-      window.setTimeout(() => petals.current?.burst(x, box.top + box.height * 0.55, 0, 70), 230),
-      window.setTimeout(() => petals.current?.burst(x, box.top + box.height * 0.3, 34, 46), 1620),
+      window.setTimeout(() => petals.current?.burst(x, box.top + box.height * 0.54, 0, 68), 200),
+      window.setTimeout(() => petals.current?.burst(x, box.top + box.height * 0.16, 32, 48), 1180),
     ];
     return () => timers.forEach(window.clearTimeout);
   }, [opening]);
@@ -75,28 +75,23 @@ export function InvitationCover({
       return;
     }
 
-    // Use the finished sheet's dimensions, including the guest's name.
-    // Leave a narrow rim of liner visible and room for the card to lift.
+    // Measure the envelope at rest and match the full letter's launch scale &
+    // vertical origin to the rising card emerging from the envelope slot.
     const pocket = envelope.current.getBoundingClientRect();
     const card = letter.current.getBoundingClientRect();
-    // The envelope hovers while sealed. Measure it at rest, then settle there.
     const hover = new DOMMatrix(getComputedStyle(envelope.current).transform).m42;
     const pocketTop = pocket.top - hover;
-    const pocketBottom = pocket.bottom - hover;
-    envelope.current.style.setProperty("--hover-y", hover + "px");
-    const inset = pocket.width * 0.028;
-    const lift = Math.max(0, Math.min(pocket.height * 0.29, card.top - 58));
-    const scale = Math.min(
-      (pocket.width - 2 * inset) / card.width,
-      (window.innerHeight - card.top + lift - inset) / card.height,
-    );
-    // Rotate about the centre so both lower corners stay inside the pocket.
+    envelope.current.style.setProperty("--hover-y", `${hover.toFixed(1)}px`);
+
+    const slotWidth = pocket.width * 0.93;
+    const scale = Math.min(0.95, Math.max(0.55, slotWidth / Math.max(1, card.width)));
+    const liftedTop = pocketTop - pocket.height * 0.42;
     const centreOffset = (card.height * (1 - scale)) / 2;
+    const riseStartY = liftedTop - card.top - centreOffset;
+
     const style = letter.current.style;
-    style.setProperty("--tucked-y", (pocketTop - card.top + inset - centreOffset) + "px");
-    style.setProperty("--tucked-scale", String(scale));
-    style.setProperty("--lift-y", (-lift - centreOffset) + "px");
-    style.setProperty("--pocket-edge", (card.bottom - pocketBottom + inset) + "px");
+    style.setProperty("--rise-y", `${riseStartY.toFixed(1)}px`);
+    style.setProperty("--rise-scale", scale.toFixed(4));
     setOpening(true);
   };
 
@@ -129,6 +124,28 @@ export function InvitationCover({
           >
             <span className="envelope-back" />
             <span className="flap-inside"><span /></span>
+
+            {/* Physical pocket slot clipped strictly at the envelope's bottom seam
+                so the card can glide up cleanly without ever poking out the bottom. */}
+            <span className="envelope-slot" aria-hidden="true">
+              <span className="peek-sheet">
+                <img
+                  className="peek-crest"
+                  src="/images/khmer-crest-gold.png"
+                  width={129}
+                  height={155}
+                  alt=""
+                />
+                <span className="peek-title-km">{ceremonyTitle.km}</span>
+                <span className="peek-title-en">{ceremonyTitle.en}</span>
+                {guestName && (
+                  <span className="peek-guest">
+                    សូមគោរពអញ្ជើញ <bdi>{guestName}</bdi>
+                  </span>
+                )}
+              </span>
+            </span>
+
             <span className="pocket-rim">
               <span className="envelope-pocket">
                 <span className="address">

@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { InvitationShell } from "@/components/InvitationShell";
-import type { Language } from "@/lib/invitation-data";
 
 interface PageProps {
   searchParams: Promise<{
     to?: string | string[];
-    lang?: string | string[];
   }>;
 }
 
@@ -41,8 +39,6 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 export default async function HomePage({ searchParams }: PageProps) {
   const params = await searchParams;
   const guestName = getSingleParam(params.to)?.trim();
-  const langParam = getSingleParam(params.lang);
-  const initialLang: Language = langParam === "en" ? "en" : "km";
 
-  return <InvitationShell guestName={guestName} initialLang={initialLang} />;
+  return <InvitationShell guestName={guestName} />;
 }

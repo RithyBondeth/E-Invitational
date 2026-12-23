@@ -57,7 +57,7 @@ export function KhmerCrestDivider({
 }
 
 const CHAN_TINTS = {
-  gold: "#8a5f1d", lavender: "#6d50ab", cream: "#b9852e", sky: "#3c7cab",
+  gold: "#8a5f1d", lavender: "#6d50ab", cream: "#b9852e", sky: "#3c7cab", sage: "#5f7a38",
 } as const;
 export type ChanTint = keyof typeof CHAN_TINTS;
 

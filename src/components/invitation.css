@@ -154,13 +154,65 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.envelope > span:not(.seal), .envelope-pocket,
+.envelope > span:not(.seal):not(.envelope-slot), .envelope-pocket,
 .flap-front > span, .flap-inside > span {
   position: absolute;
   inset: 0;
   border-radius: 4px;
   pointer-events: none;
 }
+
+/* Physical pocket slot strictly bound to the envelope's bottom seam so the card
+   slides smoothly UP out of the open flap and can NEVER poke out the bottom. */
+.envelope-slot {
+  position: absolute;
+  z-index: 2;
+  left: 3.5%;
+  right: 3.5%;
+  top: -100%;
+  bottom: 3%;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.peek-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 55%;
+  aspect-ratio: 0.72;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8% 10% 0;
+  background: #fff4e5 url('/images/lotus-letter.webp') center top / 100% auto no-repeat;
+  box-shadow: 0 -2px 16px #2d180528, inset 0 0 0 1px #d7b26955;
+  color: var(--ink);
+  will-change: transform;
+}
+.peek-crest {
+  width: 11%;
+  height: auto;
+  margin-bottom: 2.2%;
+}
+.peek-title-km {
+  font: 5.5cqw/1.8 "Moul", serif;
+  color: #846028;
+  letter-spacing: 0 !important;
+}
+.peek-title-en {
+  font: 600 2.65cqw/1.7 var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: .24em;
+  color: var(--ink);
+}
+.peek-guest {
+  margin-top: 3.5%;
+  font: 3.8cqw/1.5 var(--font-serif);
+  color: var(--ink);
+  letter-spacing: 0 !important;
+}
+.peek-guest bdi { font-weight: 600; }
 
 /* Only the individual layers stack. The sheet sits between the lining and
    pocket even while the envelope travels down the screen. */
@@ -425,7 +477,7 @@
   position: relative;
   margin: 36px auto;
   align-self: safe center;
-  z-index: 2;
+  z-index: 5;
   color: var(--ink);
   --unit: clamp(7px, 1svh, 10.5px);
 }
@@ -437,9 +489,29 @@
 .letter-paper {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   box-shadow: 0 24px 60px #00091a69;
   padding: calc(4 * var(--unit)) 11% calc(5 * var(--unit));
   background: #fff4e5 url('/images/lotus-letter.webp') center / 100% 100%;
+}
+/* Shimmering champagne-gold light sweep across the letter as it settles into view */
+.letter-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 36%, #fff5cc66 50%, transparent 64%);
+  transform: translateX(-140%);
+  opacity: 0;
+}
+[data-phase=opening] .letter-paper::after {
+  animation: letter-glint 1.05s 1.38s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes letter-glint {
+  0% { transform: translateX(-140%); opacity: 0; }
+  18% { opacity: 1; }
+  100% { transform: translateX(140%); opacity: 0; }
 }
 .letter-crest {
   height: calc(5 * var(--unit));
@@ -511,62 +583,60 @@
 [data-phase=sealed] .envelope {
   animation: arrive 1.1s var(--reveal), hover 3.2s 1.1s ease-in-out infinite alternate;
 }
-[data-phase=opening] .cover-heading { animation: exit-up .62s ease both; }
-[data-phase=opening] .cover-actions { animation: exit-down .5s ease both; }
-[data-phase=opening] .read-on { animation: reveal-link .45s 2.76s ease-out both; }
+[data-phase=opening] .cover-heading { animation: exit-up .56s cubic-bezier(.32, 0, .2, 1) both; }
+[data-phase=opening] .cover-actions { animation: exit-down .46s cubic-bezier(.32, 0, .2, 1) both; }
+[data-phase=opening] .read-on { animation: reveal-link .45s 1.92s ease-out both; }
 @keyframes reveal-link { from { opacity: 0; } }
 @keyframes arrive {
   from { opacity: 0; transform: translateY(14px); }
 }
 @keyframes hover { to { transform: translateY(-9px); } }
-@keyframes exit-up { to { opacity: 0; transform: translateY(-36px); } }
-@keyframes exit-down { to { opacity: 0; transform: translateY(25px); } }
+@keyframes exit-up { to { opacity: 0; transform: translateY(-34px); } }
+@keyframes exit-down { to { opacity: 0; transform: translateY(24px); } }
 @keyframes seal-glint { 0%, 65% { background-position: 105% 0; } 90%, 100% { background-position: -5% 0; } }
 
-/* Lift one edge of the wax, then lay it down just beyond the envelope. */
+/* Royal 4-beat opening choreography (100% GPU transform + opacity, zero clip-path race):
+   1. Wax seal lifts forward in golden light and dissolves into dust (0.00s -> 0.56s)
+   2. Flap hinges open in smooth 3D to reveal embossed lining (0.34s -> 1.00s)
+   3. Card glides cleanly UP inside the envelope's physical overflow-hidden slot (0.76s -> 1.38s)
+   4. Full royal letter blooms seamlessly forward into center stage while envelope glides away (1.16s -> 2.24s) */
 [data-phase=opening] {
-  --release: .98s;
-  --hinge-start: .64s;
-  --edge-on: calc(var(--hinge-start) + .52s);
-  --slide: 1.26s 1.91s cubic-bezier(.54, 0, .38, 1) both;
+  --hinge-start: .34s;
+  --edge-on: calc(var(--hinge-start) + .32s);
 }
-[data-phase=opening] .seal { animation: set-aside var(--release) both, seal-arc var(--release) both; }
-[data-phase=opening] .wax { animation: peel var(--release) both; }
-[data-phase=opening] .seal::before { animation: wax-shadow var(--release) both; }
-[data-phase=opening] .wax::before { animation: wax-light var(--release) both; }
-[data-phase=opening] .wax::after { animation: seal-glint .63s .02s linear both; }
-@keyframes set-aside {
-  0%, 24% { transform: translateX(0); animation-timing-function: cubic-bezier(.37, 0, .25, 1); }
-  92% { transform: translateX(151%); z-index: 5; }
-  100% { transform: translateX(151%); z-index: 0; }
+[data-phase=opening] .seal { animation: seal-release .58s cubic-bezier(.22, 1, .36, 1) both; }
+[data-phase=opening] .wax { animation: wax-lift .58s cubic-bezier(.22, 1, .36, 1) both; }
+[data-phase=opening] .seal::before { animation: wax-shadow-fade .48s ease-out both; }
+[data-phase=opening] .wax::before { animation: wax-light .52s ease-out both; }
+[data-phase=opening] .wax::after { animation: seal-glint .45s .02s linear both; }
+@keyframes seal-release {
+  0% { translate: -50% -50%; opacity: 1; }
+  22% { translate: -50% -53%; opacity: 1; }
+  68% { translate: -50% -78%; opacity: .92; }
+  100% { translate: -50% -112%; opacity: 0; }
 }
-@keyframes seal-arc {
-  0%, 11% { translate: -50% -50%; animation-timing-function: ease-in-out; }
-  37% { translate: -50% -90%; animation-timing-function: cubic-bezier(.48, 0, .46, 1); }
-  91%, 100% { translate: -50% 147%; }
+@keyframes wax-lift {
+  0% { transform: perspective(520px) scale(1) rotate(0deg); }
+  20% { transform: perspective(520px) scale(.93) rotate(-3deg); }
+  68% { transform: perspective(520px) rotateX(-22deg) rotateY(14deg) scale(1.26) rotate(-11deg); }
+  100% { transform: perspective(520px) rotateX(-34deg) rotateY(22deg) scale(1.42) rotate(-18deg); }
 }
-@keyframes peel {
-  0% { transform: perspective(500px) rotateX(0) rotateY(0) rotate(0) scale(1); }
-  11% { transform: perspective(500px) rotateX(0) rotateY(0) rotate(-3deg) scale(.96); }
-  38% { transform: perspective(500px) rotateX(-34deg) rotateY(28deg) rotate(-15deg) scale(1.27); }
-  64% { transform: perspective(500px) rotateX(-8deg) rotateY(-19deg) rotate(9deg) scale(1.18); }
-  91% { transform: perspective(500px) rotateX(3deg) rotateY(-5deg) rotate(25deg) scale(.99); }
-  100% { transform: perspective(500px) rotateX(0) rotateY(0) rotate(23deg) scale(1); }
+@keyframes wax-shadow-fade {
+  0% { opacity: .55; transform: translate(1%, 5%) scale(1); }
+  100% { opacity: 0; transform: translate(4%, 22%) scale(1.25); }
 }
-@keyframes wax-shadow {
-  10% { opacity: .68; transform: translate3d(0, 2%, 0) scale(1); }
-  42%, 58% { opacity: .38; transform: translate3d(8%, 43%, 0) scale(1.14); }
-  96%, 100% { opacity: .58; transform: translate3d(2%, 7%, 0) rotate(23deg) scale(1.03); }
+@keyframes wax-light {
+  0% { opacity: 0; }
+  45% { opacity: .95; }
+  100% { opacity: 0; }
 }
-@keyframes wax-light { 38% { opacity: .95; } 92% { opacity: 0; } }
 
-/* Both faces meet edge-on at the crease. Pure GPU 3D transforms with no
-   per-frame drop-shadow or brightness filter re-rasterization. */
+/* Both flap faces meet edge-on at the crease using pure GPU 3D transforms. */
 [data-phase=opening] .flap-front > span {
-  animation: lift-flap .52s var(--hinge-start) cubic-bezier(.42, 0, .75, .55) both;
+  animation: lift-flap .32s var(--hinge-start) cubic-bezier(.42, 0, .75, .55) both;
 }
 [data-phase=opening] .flap-inside > span {
-  animation: unfold .56s var(--edge-on) forwards;
+  animation: unfold .38s var(--edge-on) forwards;
 }
 @keyframes lift-flap {
   from { transform: perspective(1100px) rotateX(0deg); visibility: visible; }
@@ -576,42 +646,51 @@
   0% {
     visibility: visible;
     transform: perspective(1100px) rotateX(90deg);
-    animation-timing-function: cubic-bezier(.23, .35, .52, 1);
+    animation-timing-function: cubic-bezier(.22, .6, .36, 1);
   }
-  74% { transform: perspective(1100px) rotateX(181deg); }
+  76% { transform: perspective(1100px) rotateX(180deg); }
   100% { visibility: visible; transform: perspective(1100px) rotateX(175deg); }
 }
 
-/* Offset the box itself. A transform here would create a stacking context and
-   stop the sheet from sitting between the lining and the pocket. */
-[data-phase=opening] .envelope { animation: settle .5s ease-in-out; }
-@keyframes settle { from { top: var(--hover-y, 0); } }
+/* Card glides UP cleanly inside the physical envelope pocket slot (never leaks below). */
+[data-phase=opening] .peek-sheet {
+  animation: peek-rise .62s .74s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes peek-rise {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -25%, 0); }
+}
 
-/* The same curve moves the paper mask and the pocket's bottom seam.
-   The invitation can rise independently inside it. */
-[data-phase=opening] :is(.envelope-back, .flap-inside, .pocket-rim) {
-  animation: slide-away var(--slide);
+/* Envelope settles softly from hover, then glides downward out of frame as a unified object. */
+[data-phase=opening] .envelope {
+  animation:
+    settle .42s ease-out,
+    envelope-depart .74s 1.12s cubic-bezier(.42, 0, .25, 1) forwards;
 }
-[data-phase=opening] .letter { animation: pocket-mask var(--slide); }
-[data-phase=opening] .letter-paper { animation: letter-rise 1.65s 1.56s both; }
-@keyframes slide-away {
-  from { transform: translateY(0); }
-  to { transform: translateY(100dvh); }
+@keyframes settle { from { top: var(--hover-y, 0); } }
+@keyframes envelope-depart {
+  0% { transform: perspective(1200px) translate3d(0, 0, 0) scale(1); opacity: 1; }
+  100% { transform: perspective(1200px) translate3d(0, 34vh, 0) rotateX(-10deg) scale(.9); opacity: 0; }
 }
-@keyframes pocket-mask {
-  from { clip-path: inset(-100svh -100vw var(--pocket-edge)); }
-  to { clip-path: inset(-100svh -100vw calc(var(--pocket-edge) - 100dvh)); }
+
+/* Full royal invitation seamlessly blooms forward from the rising card to full center scale. */
+[data-phase=opening] .letter {
+  animation: letter-reveal .26s 1.22s ease-out both;
+}
+[data-phase=opening] .letter-paper {
+  animation: letter-rise 1.02s 1.22s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes letter-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes letter-rise {
   0% {
-    transform: translateY(var(--tucked-y)) scale(var(--tucked-scale)) rotate(0deg);
-    animation-timing-function: cubic-bezier(.48, 0, .27, 1);
+    transform: perspective(1400px) translate3d(0, var(--rise-y), 0) scale(var(--rise-scale)) rotateX(8deg);
   }
-  60% {
-    transform: translateY(var(--lift-y)) scale(var(--tucked-scale)) rotate(-1.3deg);
-    animation-timing-function: cubic-bezier(.32, .03, .2, 1);
+  100% {
+    transform: perspective(1400px) translate3d(0, 0, 0) scale(1) rotateX(0deg);
   }
-  100% { transform: translateY(0) scale(1) rotate(0deg); }
 }
 @keyframes nod { 50% { transform: translateY(5px); } }
 

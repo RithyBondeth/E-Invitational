@@ -11,8 +11,28 @@ import {
 
 const INK = "#3F2E18";
 
-/** Small decorative static cartoon tree cluster to give warm park/garden texture. */
-function TreeCluster({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+/** Decorative Cambodian Sugar Palm (ដើមត្នោត) + tropical garden tree cluster. */
+function TreeCluster({ x, y, scale = 1, palm = false }: { x: number; y: number; scale?: number; palm?: boolean }) {
+  if (palm) {
+    return (
+      <g transform={`translate(${x} ${y}) scale(${scale})`}>
+        <ellipse cx="1" cy="7" rx="11" ry="2.8" fill="#6F8246" opacity=".24" />
+        <path d="M-1.5 6Q-3 -6 0 -20H2Q0 -6 1.5 6Z" fill="#8B683F" stroke="#5A3F20" strokeWidth=".6" />
+        {[-150, -110, -70, -30, 10, 50, 90, 130].map((a) => (
+          <path
+            key={a}
+            transform={`translate(1 -20) rotate(${a})`}
+            d="M0 0Q5 -4 11 -1Q5 2 0 0Z"
+            fill="#6D9844"
+            stroke="#3E5D22"
+            strokeWidth=".5"
+          />
+        ))}
+        <circle cx="-1" cy="-18" r="1.6" fill="#5A3F20" />
+        <circle cx="2.6" cy="-17.5" r="1.5" fill="#5A3F20" />
+      </g>
+    );
+  }
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <ellipse cx="1" cy="7" rx="13" ry="3.2" fill="#6F8246" opacity=".25" />
@@ -24,29 +44,33 @@ function TreeCluster({ x, y, scale = 1 }: { x: number; y: number; scale?: number
   );
 }
 
-/** Static miniature Angkor Wat silhouette at the north end of Charles de Gaulle Ave. */
+/** Miniature 5-tower Angkor Wat silhouette at the north end of Charles de Gaulle Ave. */
 function AngkorNorthBadge({ x, y, isKm }: { x: number; y: number; isKm: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect
-        x="-86"
+        x="-88"
         y="-24"
-        width="172"
+        width="176"
         height="52"
         rx="26"
         fill="#FFFDF6"
         stroke="#B88E37"
         strokeWidth="1.6"
       />
-      {/* Three lotus towers */}
-      <g transform="translate(-52 13)" stroke={INK} strokeWidth=".8" strokeLinejoin="round">
-        <path d="M-16 0H16V-5H-16Z" fill="#D5B075" />
-        <path d="M-12 -5L-9 -17L-7 -5Z" fill="#E3C38D" />
-        <path d="M7 -5L9 -17L12 -5Z" fill="#E3C38D" />
-        <path d="M-5 -5L0 -25L5 -5Z" fill="#EAB955" />
+      {/* Five iconic Angkor Wat lotus-bud Prasat towers */}
+      <g transform="translate(-52 14)" stroke={INK} strokeWidth=".72" strokeLinejoin="round">
+        <path d="M-21 0H21V-4.5H-21Z" fill="#D5B075" />
+        <path d="M-17 -4.5H17V-8H-17Z" fill="#DFBE86" />
+        <path d="M-19 -4.5L-16.5 -14L-14 -4.5Z" fill="#E3C38D" />
+        <path d="M14 -4.5L16.5 -14L19 -4.5Z" fill="#E3C38D" />
+        <path d="M-12.5 -8L-9.5 -20L-6.5 -8Z" fill="#E8C680" />
+        <path d="M6.5 -8L9.5 -20L12.5 -8Z" fill="#E8C680" />
+        <path d="M-5 -8L0 -28L5 -8Z" fill="#F0C15A" />
+        <path d="M0 -28V-30.5" stroke="#B88E37" strokeWidth="1" strokeLinecap="round" />
       </g>
       <text
-        x="14"
+        x="16"
         y="-2"
         textAnchor="middle"
         fill="#8C661C"
@@ -55,24 +79,27 @@ function AngkorNorthBadge({ x, y, isKm }: { x: number; y: number; isKm: boolean 
       >
         {isKm ? "↑ ទៅប្រាសាទអង្គរវត្ត" : "↑ To Angkor Wat"}
       </text>
-      <text x="14" y="15" textAnchor="middle" fill="#5D4728" fontSize="10.5" fontWeight="500">
+      <text x="16" y="15" textAnchor="middle" fill="#5D4728" fontSize="10.5" fontWeight="500">
         {isKm ? "Angkor Wat" : "ប្រាសាទអង្គរវត្ត"}
       </text>
     </g>
   );
 }
 
-/** Cartoon Khmer Pagoda icon for Wat Thmei. */
+/** Cartoon Traditional Khmer Pagoda icon for Wat Thmei with golden Chofa roof horns. */
 function PagodaLandmark({ x, y, isKm }: { x: number; y: number; isKm: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <ellipse cx="0" cy="12" rx="26" ry="4" fill="#5C6B3C" opacity=".22" />
-      <g stroke={INK} strokeWidth=".9" strokeLinejoin="round">
-        <rect x="-18" y="-4" width="36" height="15" rx="1" fill="#FFF5DC" />
-        <path d="M-8 11V1H-2V11ZM2 11V1H8V11Z" fill="#B57B3E" />
-        <path d="M-24 -4L-14 -15H14L24 -4Z" fill="#D46A4C" />
-        <path d="M-15 -15L0 -25L15 -15Z" fill="#E89E3C" />
-        <path d="M0 -25V-31" stroke="#B88E37" strokeWidth="1.5" strokeLinecap="round" />
+      <ellipse cx="0" cy="12" rx="28" ry="4.2" fill="#5C6B3C" opacity=".22" />
+      <g stroke={INK} strokeWidth=".85" strokeLinejoin="round">
+        <path d="M-21 11H21V8H-21Z" fill="#D9B77B" />
+        <rect x="-18" y="-4" width="36" height="12" rx="1" fill="#FFF5DC" />
+        <path d="M-11 8V-1H-6V8ZM-2.5 8V-2H2.5V8ZM6 8V-1H11V8Z" fill="#B57B3E" />
+        <path d="M-25 -4L-14 -15H14L25 -4Z" fill="#C95940" />
+        <path d="M-16 -15L0 -27L16 -15Z" fill="#E59237" />
+        {/* Golden Khmer pediment & sweeping Chofa sky-hook finials (ជហ្វា) */}
+        <path d="M-7 -15L0 -23L7 -15Z" fill="#F4D072" />
+        <path d="M-25 -4Q-29 -6 -29 -12M25 -4Q29 -6 29 -12M-16 -15Q-19 -17 -19 -21M16 -15Q19 -17 19 -21M0 -27V-34" fill="none" stroke="#D9A338" strokeWidth="1.6" strokeLinecap="round" />
       </g>
       <text y="29" textAnchor="middle" className="cartoon-landmark-title">
         {isKm ? "វត្តថ្មី" : "Wat Thmei"}
@@ -133,17 +160,19 @@ function HospitalLandmark({ x, y, isKm }: { x: number; y: number; isKm: boolean 
   );
 }
 
-/** Cartoon museum / royal gardens landmark near National Road 6. */
+/** Cartoon Angkor National Museum with traditional Khmer palace roof & colonnade. */
 function MuseumLandmark({ x, y, isKm }: { x: number; y: number; isKm: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <ellipse cx="0" cy="12" rx="28" ry="4" fill="#5C6B3C" opacity=".2" />
+      <ellipse cx="0" cy="12" rx="30" ry="4.2" fill="#5C6B3C" opacity=".2" />
       <g stroke={INK} strokeWidth=".85" strokeLinejoin="round">
-        <rect x="-21" y="-4" width="42" height="15" rx="1" fill="#F7E5BE" />
-        <path d="M-25 -4L-16 -14H16L25 -4Z" fill="#C78846" />
-        <path d="M-9 -14L0 -24L9 -14Z" fill="#E6B655" />
+        <rect x="-22" y="-4" width="44" height="15" rx="1" fill="#F9E8C4" />
+        <path d="M-26 -4L-17 -14H17L26 -4Z" fill="#BC5D3E" />
+        <path d="M-11 -14L0 -26L11 -14Z" fill="#E4A742" />
+        <path d="M-5 -14L0 -21L5 -14Z" fill="#FFF0B8" />
+        <path d="M-26 -4Q-29 -6 -29 -10M26 -4Q29 -6 29 -10M0 -26V-31" fill="none" stroke="#D9A338" strokeWidth="1.4" strokeLinecap="round" />
         <rect x="-4" y="1" width="8" height="10" fill="#7D5832" />
-        <path d="M-14 11V0M14 11V0" stroke="#9B7344" strokeWidth="2" />
+        <path d="M-16 11V-1M-10 11V-1M10 11V-1M16 11V-1" stroke="#9B7344" strokeWidth="1.8" />
       </g>
       <text y="28" textAnchor="middle" className="cartoon-landmark-title">
         {isKm ? "សារមន្ទីរជាតិអង្គរ" : "National Museum"}
@@ -155,18 +184,22 @@ function MuseumLandmark({ x, y, isKm }: { x: number; y: number; isKm: boolean })
   );
 }
 
-/** Cartoon roundabout monument for Apsara Roundabout on Street 60 East. */
+/** Cartoon Apsara Roundabout with miniature golden dancing Apsara & lotus pedestal. */
 function ApsaraRoundabout({ x, y, isKm }: { x: number; y: number; isKm: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <circle r="24" fill="#D5BA8A" />
-      <circle r="21" fill="#FFF8E8" stroke="#B69052" strokeWidth="1.5" />
-      <circle r="11" fill="#B5CE7A" stroke="#6E8B3D" strokeWidth="1" />
-      {/* Golden Apsara monument spire */}
-      <g stroke={INK} strokeWidth=".8" strokeLinejoin="round">
-        <rect x="-5" y="1" width="10" height="4" rx="1" fill="#C99A45" />
-        <path d="M-3.5 1L0 -13L3.5 1Z" fill="#F0C35E" />
-        <circle cy="-14.5" r="1.8" fill="#FFF2B8" />
+      <circle r="25" fill="#D5BA8A" />
+      <circle r="21.5" fill="#FFF8E8" stroke="#B69052" strokeWidth="1.5" />
+      <circle r="12.5" fill="#B5CE7A" stroke="#6E8B3D" strokeWidth="1" />
+      {/* Miniature Golden Khmer Apsara statue atop a lotus plinth */}
+      <g stroke={INK} strokeWidth=".65" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M-6 5H6L4.5 1H-4.5Z" fill="#C99A45" />
+        <path d="M-3.5 1L-2 -7H2L3.5 1Z" fill="#EAB94F" />
+        {/* Graceful curved Apsara dance arms */}
+        <path d="M-2 -6Q-7 -7 -6 -12M2 -6Q7 -5 8 -10" fill="none" stroke="#D9A338" strokeWidth="1.4" />
+        <circle cy="-9.5" r="2" fill="#F7D57E" />
+        {/* Tall golden Mokot crown */}
+        <path d="M-1.8 -11L0 -18L1.8 -11Z" fill="#FFF0B8" />
       </g>
       <text y="40" textAnchor="middle" className="cartoon-landmark-title">
         {isKm ? "រង្វង់មូលអប្សរា" : "Apsara Circle"}
@@ -178,42 +211,61 @@ function ApsaraRoundabout({ x, y, isKm }: { x: number; y: number; isKm: boolean 
   );
 }
 
-/** Stone bridge drawn cleanly over the Siem Reap River. */
+/** Ornate Cambodian bridge with golden Naga-post finials over Siem Reap River. */
 function RiverBridge({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect x="-22" y="-12" width="44" height="24" rx="3" fill="#C59D5F" stroke={INK} strokeWidth=".9" />
-      <rect x="-24" y="-8.5" width="48" height="17" fill="#FFF9EC" />
-      <path d="M-21 -10.5H21M-21 10.5H21" stroke="#8C661C" strokeWidth="2.2" strokeLinecap="round" />
+      <rect x="-23" y="-12" width="46" height="24" rx="3" fill="#C59D5F" stroke={INK} strokeWidth=".9" />
+      <rect x="-25" y="-8.5" width="50" height="17" fill="#FFF9EC" />
+      <path d="M-22 -10.5H22M-22 10.5H22" stroke="#8C661C" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Four golden Naga bridge-end pillars */}
+      {[[-21, -10.5], [21, -10.5], [-21, 10.5], [21, 10.5]].map(([px, py]) => (
+        <circle key={`${px},${py}`} cx={px} cy={py} r="2.3" fill="#F2CA6B" stroke="#7A5218" strokeWidth=".7" />
+      ))}
     </g>
   );
 }
 
 /**
- * The Bride's Residence: traditional Khmer ceremony house + engagement canopy tent,
- * heart pin, and royal navy & gold nameplate. Completely static.
+ * The Bride's Residence: traditional Khmer ceremony house + engagement canopy tent
+ * flanked by auspicious banana & sugarcane stalks, heart pin, and royal nameplate.
  */
 function BridesResidence({ x, y, isKm }: { x: number; y: number; isKm: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       {/* Soft warm highlight circle so the destination stands out immediately */}
-      <circle cy="-16" r="56" fill="#FBE5A2" opacity=".42" />
-      <circle cy="-16" r="56" fill="none" stroke="#D4AF37" strokeWidth="1.5" strokeDasharray="5 4" />
-
-      {/* Ground shadow */}
-      <ellipse cx="0" cy="4" rx="46" ry="6" fill="#5A6636" opacity=".28" />
-
-      {/* Engagement pastel silk pavilion canopy on the left of the house */}
-      <g transform="translate(-26 2)" stroke={INK} strokeWidth=".85" strokeLinejoin="round">
-        <path d="M-16 0V-19M16 0V-19" stroke="#9A7223" strokeWidth="1.8" />
-        <rect x="-15" y="-19" width="30" height="19" fill="#F7F0FA" opacity=".92" />
-        <path d="M-19 -19L-10 -29H10L19 -19Z" fill="#C2B6D6" />
-        <path d="M-10 -29L0 -35L10 -29Z" fill="#E8C670" />
-        <path d="M-16 -19Q-8 -13 0 -19Q8 -13 16 -19" fill="none" stroke="#B88E37" strokeWidth="1.2" />
+      <g className="map-venue-halo" style={{ transformOrigin: "0px -16px" }}>
+        <circle cy="-16" r="58" fill="#FBE5A2" opacity=".46" />
+        <circle cy="-16" r="58" fill="none" stroke="#D4AF37" strokeWidth="1.6" strokeDasharray="5 4" />
       </g>
 
-      {/* Traditional raised Khmer house on the right */}
-      <g transform="translate(14 2)" stroke={INK} strokeWidth=".9" strokeLinejoin="round">
+      {/* Ground shadow */}
+      <ellipse cx="0" cy="4" rx="50" ry="6.5" fill="#5A6636" opacity=".28" />
+
+      {/* Paired Khmer ceremonial banana & sugarcane greenery flanking the pavilion */}
+      <g transform="translate(-45 2)" stroke={INK} strokeWidth=".65" strokeLinejoin="round">
+        <path d="M0 0V-14M-3 0Q-8 -9 -10 -15Q-3 -12 0 -8Q3 -13 8 -14Q5 -7 0 -4Z" fill="#6D9844" />
+        <path d="M-2 -6H2" stroke="#C84038" strokeWidth="1.5" />
+      </g>
+      <g transform="translate(42 2)" stroke={INK} strokeWidth=".65" strokeLinejoin="round">
+        <path d="M0 0V-14M-3 0Q-7 -9 -8 -14Q-2 -11 0 -7Q3 -13 10 -15Q6 -8 0 -4Z" fill="#6D9844" />
+        <path d="M-2 -6H2" stroke="#C84038" strokeWidth="1.5" />
+      </g>
+
+      {/* Engagement pastel silk pavilion canopy on the left of the house */}
+      <g transform="translate(-25 2)" stroke={INK} strokeWidth=".85" strokeLinejoin="round">
+        <path d="M-16 0V-19M16 0V-19" stroke="#9A7223" strokeWidth="1.8" />
+        <rect x="-15" y="-19" width="30" height="19" fill="#F7F0FA" opacity=".94" />
+        <path d="M-19 -19L-10 -29H10L19 -19Z" fill="#C2B6D6" />
+        <path d="M-10 -29L0 -36L10 -29Z" fill="#E8C670" />
+        <path d="M-19 -19Q-22 -21 -22 -24M19 -19Q22 -21 22 -24M0 -36V-40" fill="none" stroke="#C99630" strokeWidth="1.2" strokeLinecap="round" />
+        {/* Jasmine garland & golden scallop swag */}
+        <path d="M-16 -19Q-8 -13 0 -19Q8 -13 16 -19" fill="none" stroke="#B88E37" strokeWidth="1.3" />
+        <path d="M-13 -16.5H13" stroke="#FFF9E6" strokeWidth="1.5" strokeDasharray="0 3.2" strokeLinecap="round" />
+      </g>
+
+      {/* Traditional raised Khmer house on the right with Chofa roof finials */}
+      <g transform="translate(15 2)" stroke={INK} strokeWidth=".9" strokeLinejoin="round">
         <path d="M-18 0V-11M-6 0V-11M6 0V-11M18 0V-11" stroke="#7A5630" strokeWidth="2.6" />
         <rect x="-22" y="-14" width="44" height="3.2" fill="#B28046" />
         <rect x="-20" y="-30" width="40" height="16" fill="#FFF2D2" />
@@ -223,25 +275,28 @@ function BridesResidence({ x, y, isKm }: { x: number; y: number; isKm: boolean }
         <path d="M-27 -29L-15 -43H15L27 -29Z" fill="#C45C41" />
         <path d="M-13 -40L0 -56L13 -40Z" fill="#D97254" />
         <path d="M-6.5 -41L0 -49L6.5 -41Z" fill="#F5D78E" />
-        <path d="M0 -56V-62" stroke="#D4AF37" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M-27 -29Q-31 -31 -31 -36M27 -29Q31 -31 31 -36M0 -56V-63" fill="none" stroke="#D4AF37" strokeWidth="1.7" strokeLinecap="round" />
       </g>
 
-      {/* Static crimson & gold heart pin right above the house */}
+      {/* Crimson & gold heart pin right above the house */}
       <g transform="translate(2 -58)">
-        <path
-          d="M0 0C-6 -11 -16 -16 -16 -27A16 16 0 0 1 16 -27C16 -16 6 -11 0 0Z"
-          fill="#C84038"
-          stroke="#7A1F1A"
-          strokeWidth="1.3"
-        />
-        <path
-          d="M0 -18C-9 -25 -9 -33 -4.2 -33Q-1 -33 0 -29.2Q1 -33 4.2 -33C9 -33 9 -25 0 -18Z"
-          fill="#FFF6DA"
-        />
+        <g className="map-venue-pin" style={{ transformOrigin: "0px 0px" }}>
+          <path
+            d="M0 0C-6 -11 -16 -16 -16 -27A16 16 0 0 1 16 -27C16 -16 6 -11 0 0Z"
+            fill="#C84038"
+            stroke="#7A1F1A"
+            strokeWidth="1.3"
+          />
+          <path
+            d="M0 -18C-9 -25 -9 -33 -4.2 -33Q-1 -33 0 -29.2Q1 -33 4.2 -33C9 -33 9 -25 0 -18Z"
+            fill="#FFF6DA"
+          />
+        </g>
       </g>
 
       {/* Prominent royal navy & gold destination banner */}
       <g transform="translate(0 -116)">
+        <g className="map-venue-banner" style={{ transformOrigin: "0px 0px" }}>
         <rect
           x="-104"
           y="-24"
@@ -282,26 +337,29 @@ function BridesResidence({ x, y, isKm }: { x: number; y: number; isKm: boolean }
         >
           {isKm ? "ទីតាំងប្រារព្ធពិធីភ្ជាប់ពាក្យ" : "CEREMONY VENUE"}
         </text>
+        </g>
       </g>
     </g>
   );
 }
 
-/** Static compass rose in the upper-right corner. */
+/** Compass rose in the upper-right corner (rotates into North as the map unfolds). */
 function StaticCompass({ x, y, isKm }: { x: number; y: number; isKm: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`} aria-hidden="true">
       <circle r="24" fill="#FFFDF5" stroke="#B69052" strokeWidth="1.4" />
       <circle r="19.5" fill="none" stroke="#B69052" strokeWidth=".7" strokeDasharray="2 2.5" />
-      {[0, 90, 180, 270].map((a) => (
-        <path key={a} transform={`rotate(${a + 45})`} d="M0 -13L2.8 0H-2.8Z" fill="#D9BD84" />
-      ))}
-      {[0, 90, 180, 270].map((a) => (
-        <g key={a} transform={`rotate(${a})`}>
-          <path d="M0 -21L4.2 0H0Z" fill={a === 0 ? "#B83B33" : "#8C661C"} />
-          <path d="M0 -21L-4.2 0H0Z" fill={a === 0 ? "#E4695E" : "#E2C278"} />
-        </g>
-      ))}
+      <g className="map-compass-dial" style={{ transformOrigin: "0px 0px" }}>
+        {[0, 90, 180, 270].map((a) => (
+          <path key={a} transform={`rotate(${a + 45})`} d="M0 -13L2.8 0H-2.8Z" fill="#D9BD84" />
+        ))}
+        {[0, 90, 180, 270].map((a) => (
+          <g key={a} transform={`rotate(${a})`}>
+            <path d="M0 -21L4.2 0H0Z" fill={a === 0 ? "#B83B33" : "#8C661C"} />
+            <path d="M0 -21L-4.2 0H0Z" fill={a === 0 ? "#E4695E" : "#E2C278"} />
+          </g>
+        ))}
+      </g>
       <circle r="2.4" fill="#FFF6DA" stroke="#8C661C" strokeWidth=".9" />
       <text y="-28" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#6B4C14">
         {isKm ? "ជើង · N" : "N"}
@@ -314,10 +372,12 @@ function StaticCompass({ x, y, isKm }: { x: number; y: number; isKm: boolean }) 
 function DistanceBadge({ x, y, text }: { x: number; y: number; text: string }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect x="-28" y="-10" width="56" height="20" rx="10" fill="#FFF7E2" stroke="#C84038" strokeWidth="1.2" />
-      <text y="4" textAnchor="middle" fill="#A62E27" fontSize="11" fontWeight="700">
-        {text}
-      </text>
+      <g className="map-distance" style={{ transformOrigin: "0px 0px" }}>
+        <rect x="-28" y="-10" width="56" height="20" rx="10" fill="#FFF7E2" stroke="#C84038" strokeWidth="1.2" />
+        <text y="4" textAnchor="middle" fill="#A62E27" fontSize="11" fontWeight="700">
+          {text}
+        </text>
+      </g>
     </g>
   );
 }
@@ -363,22 +423,30 @@ export function MapIllustration({ lang }: { lang: Language }) {
         <rect x="492" y="564" width="152" height="108" rx="14" />
       </g>
 
-      {/* Decorative static cartoon trees */}
-      <TreeCluster x={50} y={214} scale={0.92} />
-      <TreeCluster x={144} y={218} scale={0.82} />
-      <TreeCluster x={244} y={178} scale={0.95} />
+      {/* Decorative Cambodian Sugar Palms (ដើមត្នោត) & tropical garden trees */}
+      <TreeCluster x={50} y={214} scale={0.95} palm />
+      <TreeCluster x={144} y={218} scale={0.84} />
+      <TreeCluster x={244} y={178} scale={0.95} palm />
       <TreeCluster x={248} y={474} scale={0.9} />
-      <TreeCluster x={372} y={368} scale={0.85} />
-      <TreeCluster x={562} y={228} scale={1} />
+      <TreeCluster x={372} y={368} scale={0.9} palm />
+      <TreeCluster x={562} y={228} scale={1} palm />
       <TreeCluster x={614} y={272} scale={0.85} />
-      <TreeCluster x={528} y={638} scale={0.9} />
+      <TreeCluster x={528} y={638} scale={0.92} palm />
 
-      {/* Siem Reap River */}
+      {/* Siem Reap River with gentle floating Cambodian lotus blossoms */}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path d={SIEM_REAP_RIVER} stroke="#5B98B8" strokeWidth="32" />
         <path d={SIEM_REAP_RIVER} stroke="#92CCE8" strokeWidth="26" />
         <path d={SIEM_REAP_RIVER} stroke="#CBEAF8" strokeWidth="4" strokeDasharray="16 20" />
       </g>
+      {/* Delicate floating lotus pads & blossoms along Siem Reap River */}
+      {[[472, 234], [442, 412], [418, 594]].map(([lx, ly]) => (
+        <g key={`${lx},${ly}`} transform={`translate(${lx} ${ly})`}>
+          <ellipse rx="7" ry="3.5" fill="#6F9A4E" stroke="#3F5E25" strokeWidth=".6" />
+          <path d="M-4 -1Q0 -6 4 -1Q0 1 -4 -1Z" fill="#F6D5E4" stroke="#9B567C" strokeWidth=".5" />
+          <circle cy="-1.5" r="1.1" fill="#F3C451" />
+        </g>
+      ))}
 
       {/* Road casings (warm tan outlines) */}
       <g fill="none" stroke="#B69052" strokeLinecap="round" strokeLinejoin="round">
@@ -429,24 +497,46 @@ export function MapIllustration({ lang }: { lang: Language }) {
         strokeLinejoin="round"
       />
 
-      {/* Primary Recommended Route (crimson-red dashed line + directional chevrons) */}
+      {/* Primary Recommended Route: subtle faint guide + scroll-drawn live golden-crimson journey trace */}
       <path
         d={RECOMMENDED_ROUTE}
         fill="none"
         stroke="#C84038"
-        strokeWidth="4.2"
+        strokeOpacity=".22"
+        strokeWidth="4"
         strokeDasharray="10 7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="map-route-glow"
+        d={RECOMMENDED_ROUTE}
+        pathLength={1}
+        fill="none"
+        stroke="#F0C869"
+        strokeOpacity=".68"
+        strokeWidth="9.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        className="map-route-trace"
+        d={RECOMMENDED_ROUTE}
+        pathLength={1}
+        fill="none"
+        stroke="#C84038"
+        strokeWidth="4.4"
         strokeLinecap="round"
         strokeLinejoin="round"
         markerEnd="url(#route-arrow)"
       />
       {/* Route directional chevron arrows placed cleanly along each leg */}
       <g fill="#C84038">
-        <path transform="translate(188 612) rotate(-90)" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" />
-        <path transform="translate(188 492) rotate(-90)" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" />
-        <path transform="translate(188 366) rotate(-90)" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" />
-        <path transform="translate(284 325)" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" />
-        <path transform="translate(416 280) rotate(-90)" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" />
+        <g transform="translate(188 612) rotate(-90)"><path className="map-chevron" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" /></g>
+        <g transform="translate(188 492) rotate(-90)"><path className="map-chevron" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" /></g>
+        <g transform="translate(188 366) rotate(-90)"><path className="map-chevron" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" /></g>
+        <g transform="translate(284 325)"><path className="map-chevron" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" /></g>
+        <g transform="translate(416 280) rotate(-90)"><path className="map-chevron" d="M-5 -4.5L5 0L-5 4.5L-2.5 0Z" /></g>
       </g>
 
       {/* Crisp bridge labels drawn cleanly above bridge parapets */}
